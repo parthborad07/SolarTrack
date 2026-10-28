@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Create Account · SolarTrack</title>
+    <meta name="description" content="Register your rooftop solar plant on SolarTrack to monitor energy and calculate Torrent Power bills.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Theme Preference Initialization (Always Light Theme) -->
+    <script>
+        (function () {
+            localStorage.setItem("solartrack_theme", "light");
+            document.documentElement.setAttribute("data-bs-theme", "light");
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons (Local with CDN Fallback) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --bg-base: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --border-glow: #E2E8F0;
+            --solar-amber: #D97706;
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+        }
+
+        body {
+            background-color: #F8FAFC;
+            background-image: 
+                radial-gradient(at 20% 20%, rgba(245, 158, 11, 0.1) 0px, transparent 40%),
+                radial-gradient(at 80% 80%, rgba(16, 185, 129, 0.06) 0px, transparent 40%),
+                linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            background-attachment: fixed;
+            color: #0F172A;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 40px 0;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Outfit', sans-serif;
+            color: #0F172A;
+        }
+
+        .glass-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+        }
+
+        .btn-solar-primary {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            box-shadow: 0 4px 15px rgba(217, 119, 6, 0.25);
+            transition: all 0.25s ease;
+        }
+
+        .btn-solar-primary:hover {
+            background: linear-gradient(135deg, #D97706 0%, #B45309 100%);
+            color: #FFFFFF;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
+        }
+
+        .form-label {
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 0.35rem;
+            font-size: 0.88rem;
+        }
+
+        .form-control {
+            background-color: #FFFFFF !important;
+            border: 1px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            border-radius: 10px !important;
+            padding: 10px 14px !important;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .form-control:focus {
+            border-color: #F59E0B !important;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2) !important;
+            outline: none !important;
+        }
+
+        .section-header-badge {
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #B45309;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: inline-block;
+            background: #FEF3C7;
+            padding: 4px 12px;
+            border-radius: 8px;
+            border: 1px solid #FDE68A;
+        }
+
+        .btn-outline-solar {
+            color: #B45309;
+            border: 1.5px solid #F59E0B;
+            background: #FFFBEB;
+            transition: all 0.25s ease;
+        }
+        .btn-outline-solar:hover {
+            background: #F59E0B;
+            color: #FFFFFF;
+            border-color: #F59E0B;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+                <div class="glass-card p-4 p-md-5 position-relative">
+                    <!-- Brand Header -->
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center mb-3" 
+                             style="width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); box-shadow: 0 0 25px rgba(245, 158, 11, 0.35);">
+                            <i class="bi bi-sun-fill text-white fs-2"></i>
+                        </div>
+                        <h1 class="h3 fw-bold mb-1" style="color: #0F172A;">Create SolarTrack Account</h1>
+                        <p class="small" style="color: #475569;">Set up your credentials and rooftop solar plant telemetry</p>
+                    </div>
+
+                    <!-- Global Form Errors Alert -->
+                    {% if form.errors %}
+                    <div class="p-3 mb-4 text-start" style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 14px;">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-danger fw-bold">
+                            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                            <span>Please correct the errors below:</span>
+                        </div>
+                        <ul class="small mb-0 ps-3" style="color: #0F172A;">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <!-- SECTION 1: CREDENTIALS -->
+                        <div class="mb-4">
+                            <div class="section-header-badge">
+                                <i class="bi bi-person-badge me-1"></i> Account Credentials
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label for="id_username" class="form-label">Username <span class="text-danger">*</span></label>
+                                    {{ form.username }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_full_name" class="form-label">Full Name</label>
+                                    {{ form.full_name }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_email" class="form-label">Email Address</label>
+                                    {{ form.email }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_password" class="form-label">Password <span class="text-danger">*</span></label>
+                                    {{ form.password }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_confirm_password" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                                    {{ form.confirm_password }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: ROOFTOP PLANT DETAILS -->
+                        <div class="mb-4 pt-3 border-top border-secondary border-opacity-25">
+                            <div class="section-header-badge">
+                                <i class="bi bi-lightning-charge me-1"></i> Rooftop Solar Plant Details
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_system_name" class="form-label">Plant Name</label>
+                                    {{ form.system_name }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_capacity_kw" class="form-label">Capacity (kW) <span style="color: #D97706;">*</span></label>
+                                    {{ form.capacity_kw }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_city" class="form-label">City / Location</label>
+                                    {{ form.city }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="id_consumer_no" class="form-label">Torrent Consumer No</label>
+                                    {{ form.consumer_no }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-solar-primary w-100 py-3 mt-2" type="submit">
+                            <i class="bi bi-check-circle-fill me-1"></i> Create Account & Open Dashboard
+                        </button>
+                    </form>
+
+                    <!-- Links to Sign In -->
+                    <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                        <p class="small mb-2 fw-semibold" style="color: #475569;">Already have an account?</p>
+                        <a href="{% url 'login' %}" class="btn btn-outline-solar w-100 rounded-3 py-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In to Existing Account
+                        </a>
+                        <div class="mt-3">
+                            <a href="{% url 'core:landing' %}" class="text-decoration-none small fw-semibold" style="color: #475569;">
+                                <i class="bi bi-arrow-left me-1"></i> Back to SolarTrack Home
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

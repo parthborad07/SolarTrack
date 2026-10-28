@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add Reading · SolarTrack</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Theme Preference Initialization -->
+    <script>
+        (function () {
+            localStorage.setItem("solartrack_theme", "light");
+            document.documentElement.setAttribute("data-bs-theme", "light");
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons (Local with CDN Fallback) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+
+    <style>
+        :root {
+            --bg-base: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --border-subtle: #E2E8F0;
+            --solar-amber: #D97706;
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
+                radial-gradient(at 85% 85%, rgba(16, 185, 129, 0.06) 0px, transparent 40%),
+                linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Outfit', sans-serif;
+            color: #0F172A;
+        }
+
+        .text-white {
+            color: #0F172A !important;
+        }
+
+        .text-secondary {
+            color: #334155 !important;
+        }
+
+        .glass-card {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 20px;
+            box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        .btn-solar-primary {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: all 0.25s ease;
+        }
+        .btn-solar-primary:hover {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+            color: #0F172A !important;
+            text-shadow: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-solar-glass {
+            background: #FFFFFF;
+            color: #0F172A;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s ease;
+        }
+        .btn-solar-glass:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+            border-color: #94A3B8;
+            transform: translateY(-2px);
+        }
+
+        .btn-close-solar {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.25s ease;
+            font-size: 1.1rem;
+            z-index: 10;
+        }
+        .btn-close-solar:hover {
+            background: #FEE2E2;
+            border-color: #FCA5A5;
+            color: #DC2626;
+            transform: rotate(90deg);
+        }
+
+        /* Form labels & controls styling */
+        form p {
+            margin-bottom: 1.25rem;
+        }
+        form label {
+            font-weight: 700;
+            color: #0F172A !important;
+            margin-bottom: 0.4rem;
+            display: block;
+            font-size: 0.92rem;
+        }
+        form input, form select {
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+            padding: 10px 14px !important;
+        }
+        form input:focus, form select:focus {
+            border-color: #D97706 !important;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2) !important;
+        }
+        .helptext {
+            color: #475569 !important;
+            font-size: 0.82rem;
+            font-weight: 500;
+            margin-top: 0.3rem;
+            display: block;
+        }
+
+        .input-group > .form-control:not(:last-child) {
+            border-top-right-radius: 0 !important;
+            border-bottom-right-radius: 0 !important;
+        }
+        .input-group > .btn:last-child {
+            border-top-left-radius: 0 !important;
+            border-bottom-left-radius: 0 !important;
+        }
+        .btn-solar-today {
+            background: #F1F5F9;
+            color: #0F172A;
+            border: 1.5px solid #CBD5E1 !important;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 18px !important;
+            transition: all 0.2s ease;
+        }
+        .btn-solar-today:hover {
+            background: #E2E8F0;
+            color: #0F172A;
+            border-color: #94A3B8 !important;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-7">
+                <div class="glass-card p-4 p-md-5 position-relative">
+                    <!-- Close (X) Button -->
+                    <a href="{% url 'core:dashboard' %}" class="btn-close-solar" title="Close and return to dashboard" aria-label="Close">
+                        <i class="bi bi-x-lg"></i>
+                    </a>
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="p-3 rounded-4" style="background: rgba(245, 158, 11, 0.15); color: #FBBF24; font-size: 1.5rem;">
+                            <i class="bi bi-speedometer2"></i>
+                        </div>
+                        <div>
+                            <span class="text-warning small text-uppercase fw-semibold tracking-wider">Meter Entry</span>
+                            <h1 class="h3 fw-bold text-white mb-0">Add Meter Reading</h1>
+                        </div>
+                    </div>
+
+                    <p class="text-secondary mb-4">
+                        Enter your solar meter and Torrent Power meter readings below.
+                        Optional fields like grid import and export can be left blank if unavailable.
+                    </p>
+
+                    <form method="post" id="readingForm">
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+                            {{ form.non_field_errors }}
+                        </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.reading_date.id_for_label }}" class="form-label">
+                                {{ form.reading_date.label }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.reading_date }}
+                                <button type="button" class="btn btn-solar-today" id="btnToday" title="Set today's date">
+                                    <i class="bi bi-calendar-check-fill text-warning"></i> Today
+                                </button>
+                            </div>
+                            {% if form.reading_date.errors %}
+                            <div class="text-danger small mt-1">{{ form.reading_date.errors }}</div>
+                            {% endif %}
+                            {% if form.reading_date.help_text %}
+                            <span class="helptext">{{ form.reading_date.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.generation_kwh.id_for_label }}" class="form-label">
+                                {{ form.generation_kwh.label }}
+                            </label>
+                            {{ form.generation_kwh }}
+                            {% if form.generation_kwh.errors %}
+                            <div class="text-danger small mt-1">{{ form.generation_kwh.errors }}</div>
+                            {% endif %}
+                            {% if form.generation_kwh.help_text %}
+                            <span class="helptext">{{ form.generation_kwh.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.solar_power_kw.id_for_label }}" class="form-label">
+                                {{ form.solar_power_kw.label }}
+                            </label>
+                            {{ form.solar_power_kw }}
+                            {% if form.solar_power_kw.errors %}
+                            <div class="text-danger small mt-1">{{ form.solar_power_kw.errors }}</div>
+                            {% endif %}
+                            {% if form.solar_power_kw.help_text %}
+                            <span class="helptext">{{ form.solar_power_kw.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.grid_import_kwh.id_for_label }}" class="form-label">
+                                {{ form.grid_import_kwh.label }}
+                            </label>
+                            {{ form.grid_import_kwh }}
+                            {% if form.grid_import_kwh.errors %}
+                            <div class="text-danger small mt-1">{{ form.grid_import_kwh.errors }}</div>
+                            {% endif %}
+                            {% if form.grid_import_kwh.help_text %}
+                            <span class="helptext">{{ form.grid_import_kwh.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.grid_export_kwh.id_for_label }}" class="form-label">
+                                {{ form.grid_export_kwh.label }}
+                            </label>
+                            {{ form.grid_export_kwh }}
+                            {% if form.grid_export_kwh.errors %}
+                            <div class="text-danger small mt-1">{{ form.grid_export_kwh.errors }}</div>
+                            {% endif %}
+                            {% if form.grid_export_kwh.help_text %}
+                            <span class="helptext">{{ form.grid_export_kwh.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.torrent_ip_md_kw.id_for_label }}" class="form-label">
+                                {{ form.torrent_ip_md_kw.label }}
+                            </label>
+                            {{ form.torrent_ip_md_kw }}
+                            {% if form.torrent_ip_md_kw.errors %}
+                            <div class="text-danger small mt-1">{{ form.torrent_ip_md_kw.errors }}</div>
+                            {% endif %}
+                            {% if form.torrent_ip_md_kw.help_text %}
+                            <span class="helptext">{{ form.torrent_ip_md_kw.help_text }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button class="btn btn-solar-primary w-100" type="submit">
+                                <i class="bi bi-check-circle-fill me-2"></i> Save Reading
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Enter key navigation: moves cursor to next input, submits on the last input
+            const readingForm = document.querySelector("form");
+            if (readingForm) {
+                const formInputs = Array.from(
+                    readingForm.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']):not([disabled]):not([readonly]), select, textarea")
+                );
+
+                formInputs.forEach((input, index) => {
+                    input.addEventListener("keydown", function (e) {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            if (index < formInputs.length - 1) {
+                                const nextInput = formInputs[index + 1];
+                                nextInput.focus();
+                                if (typeof nextInput.select === "function" && nextInput.type !== "date") {
+                                    nextInput.select();
+                                }
+                            } else {
+                                // On the last input, submit the form
+                                if (typeof readingForm.requestSubmit === "function") {
+                                    readingForm.requestSubmit();
+                                } else {
+                                    readingForm.submit();
+                                }
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Today button click handler
+            const btnToday = document.getElementById("btnToday");
+            const dateInput = document.getElementById("id_reading_date");
+            if (btnToday && dateInput) {
+                btnToday.addEventListener("click", function () {
+                    const now = new Date();
+                    const yyyy = now.getFullYear();
+                    const mm = String(now.getMonth() + 1).padStart(2, "0");
+                    const dd = String(now.getDate()).padStart(2, "0");
+                    dateInput.value = `${yyyy}-${mm}-${dd}`;
+                    dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+
+                    // Automatically focus generation_kwh field for fast entry
+                    const genInput = document.getElementById("id_generation_kwh");
+                    if (genInput) {
+                        genInput.focus();
+                        if (typeof genInput.select === "function") {
+                            genInput.select();
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

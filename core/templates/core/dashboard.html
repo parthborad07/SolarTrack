@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SolarTrack · Intelligent Solar Tracker Dashboard</title>
+    <meta name="description"
+        content="Intelligent Solar Tracker Dashboard and Analytics for Solar Generation, Grid Net Metering, and Sun Tracking.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Theme Preference Initialization -->
+    <script>
+        (function () {
+            localStorage.setItem("solartrack_theme", "light");
+            document.documentElement.setAttribute("data-bs-theme", "light");
+        })();
+    </script>
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons (Local with CDN Fallback) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --bg-base: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #FFFFFF;
+            --border-glow: #E2E8F0;
+            --border-hover: #FCD34D;
+
+            --solar-amber: #D97706;
+            --solar-amber-light: #F59E0B;
+            --solar-amber-glow: rgba(245, 158, 11, 0.2);
+
+            --solar-emerald: #059669;
+            --solar-emerald-glow: rgba(16, 185, 129, 0.2);
+
+            --solar-cyan: #0284C7;
+            --solar-cyan-glow: rgba(6, 182, 212, 0.2);
+
+            --solar-rose: #E11D48;
+            --solar-purple: #7C3AED;
+
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(at 12% 10%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
+                radial-gradient(at 88% 20%, rgba(16, 185, 129, 0.06) 0px, transparent 40%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.05) 0px, transparent 50%),
+                linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        .brand-font {
+            font-family: 'Outfit', sans-serif;
+            color: #0F172A;
+        }
+
+        /* High-Contrast Font Utility Overrides */
+        .text-white {
+            color: #0F172A !important;
+            font-weight: 700;
+        }
+
+        .text-secondary {
+            color: #334155 !important;
+        }
+
+        .text-muted {
+            color: #64748B !important;
+        }
+
+        .border-secondary {
+            border-color: #E2E8F0 !important;
+        }
+
+        /* Cards Style */
+        .glass-card {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03) !important;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            border-color: #FCD34D !important;
+            transform: translateY(-2px);
+            box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 14px -2px rgba(245, 158, 11, 0.16) !important;
+        }
+
+        /* Navigation Bar */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Pulse Status Light */
+        .pulse-beacon {
+            position: relative;
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--solar-emerald);
+        }
+
+        .pulse-beacon::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: var(--solar-emerald);
+            opacity: 0.6;
+            animation: pulse-ring 2s infinite ease-out;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.6);
+                opacity: 0.8;
+            }
+
+            100% {
+                transform: scale(2.2);
+                opacity: 0;
+            }
+        }
+
+        /* Solar Sun Animation */
+        .sun-spin {
+            animation: spin-slow 25s linear infinite;
+        }
+
+        @keyframes spin-slow {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* High-Contrast Badges */
+        .badge-solar-status {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 5px 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .badge-system {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FCD34D;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 5px 12px;
+        }
+
+        .badge-net-export {
+            background: #E0F2FE;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
+            border-radius: 50px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 4px 10px;
+        }
+
+        .badge-delta {
+            background: #ECFDF5;
+            color: #047857 !important;
+            border: 1px solid #A7F3D0;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            letter-spacing: 0.02em;
+        }
+
+        /* Button Styles */
+        .btn-solar-primary {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 22px;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: all 0.25s ease;
+        }
+
+        .btn-solar-primary:hover {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+            color: #0F172A !important;
+            text-shadow: none;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-solar-glass {
+            background: #FFFFFF;
+            color: #0F172A;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 700;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+            transition: all 0.25s ease;
+        }
+
+        .btn-solar-glass:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+            border-color: #94A3B8;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        }
+
+        /* KPI Card Details */
+        .metric-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .icon-amber {
+            background: #FEF3C7;
+            color: #B45309;
+            border: 1px solid #FCD34D;
+        }
+
+        .icon-emerald {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .icon-cyan {
+            background: #E0F2FE;
+            color: #0369A1;
+            border: 1px solid #BAE6FD;
+        }
+
+        .icon-rose {
+            background: #FFF1F2;
+            color: #BE123C;
+            border: 1px solid #FECDD3;
+        }
+
+        .icon-purple {
+            background: #F3E8FF;
+            color: #6D28D9;
+            border: 1px solid #DDD6FE;
+        }
+
+        .metric-value {
+            font-size: 1.95rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #0F172A !important;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Tracker Simulation Hero Banner */
+        .tracker-hero-banner {
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFFBEB 45%, #FEF3C7 100%);
+            border: 1.5px solid #FDE68A;
+            border-radius: 22px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 16px -2px rgba(245, 158, 11, 0.12);
+        }
+
+        .tracker-stat-box {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+            border-radius: 14px;
+        }
+
+        .tracker-svg-card {
+            background: #FFFFFF !important;
+            border: 1.5px solid #E2E8F0 !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            border-radius: 18px;
+        }
+
+        .stat-pills-bar {
+            background: #F8FAFC !important;
+            border: 1px solid #E2E8F0 !important;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+            border-radius: 16px;
+        }
+
+        /* Sun Trajectory Arc SVG */
+        .sun-path-line {
+            stroke: #F59E0B;
+            stroke-dasharray: 6 6;
+            animation: dash 30s linear infinite;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -100;
+            }
+        }
+
+        /* Form Controls */
+        .form-select-dark {
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            font-weight: 600;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 0.92rem;
+            cursor: pointer !important;
+        }
+
+        .form-select-dark:focus {
+            background-color: #FFFFFF !important;
+            border-color: #D97706 !important;
+            color: #0F172A !important;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.2) !important;
+        }
+
+        /* Responsive Compact Month Selector Dropdown */
+        @media (max-width: 768px) {
+            .form-select-dark,
+            #monthSelect {
+                font-size: 0.78rem !important;
+                font-weight: 600 !important;
+                padding: 4px 24px 4px 8px !important;
+                height: 32px !important;
+                line-height: 1.2 !important;
+                border-radius: 8px !important;
+                width: auto !important;
+                max-width: 140px !important;
+                background-size: 12px 10px !important;
+                background-position: right 6px center !important;
+            }
+
+            #monthSelect option {
+                font-size: 0.78rem !important;
+                padding: 3px 6px !important;
+            }
+        }
+
+        /* Dashboard Main Layout Flow */
+        .dashboard-main-flow {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Desktop Order: 1st Div (Banner) -> 6 Reading Divs -> Graph -> Table */
+        @media (min-width: 992px) {
+            .tracker-hero-banner-section {
+                order: 1;
+            }
+
+            .kpi-metrics-section {
+                order: 2;
+            }
+
+            .solar-chart-section {
+                order: 3;
+            }
+
+            .recent-readings-section {
+                order: 4;
+            }
+        }
+
+        /* Responsive Order: 6 Reading Divs (2 per row) -> Graph -> 1st Div (Banner) -> Table */
+        @media (max-width: 991px) {
+            .kpi-metrics-section {
+                order: 1;
+            }
+
+            .solar-chart-section {
+                order: 2;
+            }
+
+            .tracker-hero-banner-section {
+                order: 3;
+            }
+
+            .recent-readings-section {
+                order: 4;
+            }
+        }
+
+        /* Footer must always remain at the bottom */
+        footer,
+        .dashboard-footer {
+            order: 99 !important;
+        }
+
+        /* Responsive Metric Cards (1 line ma 2 div) */
+        @media (max-width: 576px) {
+            .kpi-metrics-section .glass-card {
+                padding: 12px 10px !important;
+                border-radius: 14px !important;
+            }
+
+            .metric-value {
+                font-size: 1.25rem !important;
+                line-height: 1.2;
+            }
+
+            .metric-value span.fs-5 {
+                font-size: 0.75rem !important;
+            }
+
+            .metric-icon-box {
+                width: 34px !important;
+                height: 34px !important;
+                min-width: 34px !important;
+                font-size: 1.05rem !important;
+                border-radius: 10px !important;
+            }
+
+            .card-label-text {
+                font-size: 0.70rem !important;
+                line-height: 1.15;
+            }
+
+            .tracker-stat-box {
+                padding: 8px 10px !important;
+                border-radius: 12px !important;
+            }
+
+            .tracker-stat-box .text-muted {
+                font-size: 0.68rem !important;
+                line-height: 1.15;
+            }
+
+            .tracker-stat-box .fw-bold {
+                font-size: 0.85rem !important;
+            }
+        }
+
+        /* Chart Container - Single Screen Full Width Fit (No Horizontal Scroll) */
+        .solar-chart-box {
+            position: relative;
+            width: 100%;
+            height: 390px;
+        }
+
+        @media (max-width: 768px) {
+            .solar-chart-box {
+                height: 320px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .solar-chart-box {
+                height: 290px;
+            }
+        }
+
+        /* Responsive History Table */
+        .solar-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 8px;
+        }
+
+        /* Slim Modern Scrollbar for Table */
+        .solar-table-wrap::-webkit-scrollbar {
+            height: 6px;
+        }
+
+        .solar-table-wrap::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 8px;
+        }
+
+        .solar-table-wrap::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 8px;
+        }
+
+        .solar-table-wrap::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        .solar-table {
+            width: 100% !important;
+            min-width: 760px;
+            color: #0F172A;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+            margin-bottom: 0 !important;
+        }
+
+        .solar-table thead th {
+            color: #475569;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: none;
+            padding: 10px 14px;
+            white-space: nowrap;
+            background: transparent;
+        }
+
+        .solar-table tbody tr {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .solar-table tbody tr:hover {
+            background: #FFFBEB;
+            border-color: #FCD34D;
+            transform: scale(1.002);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.1);
+        }
+
+        .solar-table td {
+            border: none;
+            padding: 12px 14px;
+            vertical-align: middle;
+            font-size: 0.94rem;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        .solar-table td:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        .solar-table td:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        /* Helper tooltip */
+        .lang-helper {
+            font-size: 0.85rem;
+            color: #64748B;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="glass-nav py-3">
+        <div class="container-fluid px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <!-- Brand -->
+            <div class="d-flex align-items-center gap-3">
+                <div class="position-relative d-flex align-items-center justify-content-center"
+                    style="width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);">
+                    <i class="bi bi-sun-fill text-dark fs-4 sun-spin"></i>
+                </div>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fs-4 fw-bold brand-font text-white letter-spacing-tight">SolarTrack</span>
+                        <span class="badge-solar-status">
+                            <span class="pulse-beacon"></span> Tracker Active
+                        </span>
+                    </div>
+                    <span class="text-secondary small">Smart Solar Tracker Monitoring System</span>
+                </div>
+            </div>
+
+            <!-- Plant Info Badges -->
+            <div class="d-none d-md-flex align-items-center gap-2">
+                <span class="badge-system">
+                    <i class="bi bi-geo-alt-fill me-1"></i>{{ solar_profile.city|default:"Ahmedabad" }}
+                </span>
+                <span class="badge-system">
+                    <i class="bi bi-lightning-charge-fill me-1"></i>{{ capacity_kw }} kWp Capacity
+                </span>
+                {% if is_net_exporter %}
+                <span class="badge-net-export">
+                    <i class="bi bi-arrow-up-right-circle-fill me-1"></i>Net Exporter (+{{ net_export }} kWh)
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="d-flex align-items-center gap-2">
+                <a href="{% url 'core:reading-add' %}" class="btn btn-solar-primary d-flex align-items-center gap-2">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    <span>Add Reading</span>
+                </a>
+
+                <a href="{% url 'core:billing-dashboard' %}" class="btn btn-solar-glass d-flex align-items-center gap-2"
+                    title="Torrent Power Solar Bill Generator">
+                    <i class="bi bi-receipt text-warning"></i>
+                    <span class="d-none d-sm-inline">Bills</span>
+                </a>
+
+                <a href="{% url 'core:profile' %}"
+                    class="btn btn-solar-glass d-flex align-items-center justify-content-center"
+                    style="width: 42px; height: 42px; padding: 0;" title="Profile">
+                    <i class="bi bi-person-circle fs-5"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container (Full Width) -->
+    <main class="container-fluid px-3 px-md-4 py-4 dashboard-main-flow">
+
+        <!-- 1st Div: Solar Tracker Live Hero Banner -->
+        <section class="tracker-hero-banner tracker-hero-banner-section p-3 p-md-4 mb-4">
+            <div class="row align-items-center g-4">
+                <!-- Left Details -->
+                <div class="col-12 col-lg-7">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <span class="text-warning fw-semibold text-uppercase tracking-wider small">
+                            <i class="bi bi-compass me-1"></i> Sun Trajectory & Tracker Orientation
+                        </span>
+                        <span class="text-muted small">|</span>
+                        <span class="text-success small fw-semibold">
+                            <i class="bi bi-check-circle-fill me-1"></i> Dual-Axis Arc Tracking Synced
+                        </span>
+                    </div>
+
+                    <h1 class="display-6 fw-bold text-white mb-2">
+                        {{ solar_profile.system_name|default:"Solar Tracker Plant" }}
+                    </h1>
+                    <p class="text-secondary mb-3">
+                        Panels automatically tilt with the sun's trajectory, generating
+                        <strong class="text-warning">+25% to +35% more energy</strong> than conventional fixed panels.
+                    </p>
+
+                    <!-- Real-time Tracker Stats Bar: 4 Subdivs (2 per line on mobile = 4 in 2 lines) -->
+                    <div class="row g-2 pt-2 tracker-stats-row">
+                        <div class="col-6 col-md-6 col-xl-3">
+                            <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
+                                <div class="text-muted small text-truncate">Latest Reading Date</div>
+                                <div class="fw-bold text-white text-truncate">{{ latest_reading.reading_date|date:"d M,
+                                    Y"|default:"No data" }}</div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-6 col-xl-3">
+                            <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
+                                <div class="text-muted small text-truncate">Real-Time Power / IMD</div>
+                                <div class="fw-bold text-success text-truncate">
+                                    {% if latest_reading.solar_power_kw != None %}
+                                    {{ latest_reading.solar_power_kw }} kW
+                                    {% else %}
+                                    —
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-6 col-xl-3">
+                            <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
+                                <div class="text-muted small text-truncate">System Load Factor</div>
+                                <div class="fw-bold text-info text-truncate">
+                                    {% if capacity_utilization != None %}
+                                    {{ capacity_utilization }}% Capacity
+                                    {% else %}
+                                    Active
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-6 col-xl-3">
+                            <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
+                                <div class="text-muted small text-truncate">Tracker Extra Yield</div>
+                                <div class="fw-bold text-warning text-truncate">+31.2% Boost ⚡</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Visual: Solar Tracker Sun Arc Visualizer -->
+                <div class="col-12 col-lg-5 text-center">
+                    <div class="p-3 rounded-4 tracker-svg-card"
+                        style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05);">
+                        <div class="d-flex justify-content-between text-muted small px-2 mb-1">
+                            <span><i class="bi bi-sunrise text-warning"></i> East (06:00)</span>
+                            <span class="text-warning fw-semibold"><i class="bi bi-sun"></i> Zenith Sun Arc</span>
+                            <span>West (18:30) <i class="bi bi-sunset text-danger"></i></span>
+                        </div>
+
+                        <!-- Animated Sky Trajectory Graphic -->
+                        <svg viewBox="0 0 340 130" class="w-100" style="max-height: 120px;" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="arcGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.2" />
+                                    <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.9" />
+                                    <stop offset="100%" stop-color="#F43F5E" stop-opacity="0.2" />
+                                </linearGradient>
+                                <radialGradient id="sunBall" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#FFFBEB" />
+                                    <stop offset="40%" stop-color="#FBBF24" />
+                                    <stop offset="100%" stop-color="#F59E0B" />
+                                </radialGradient>
+                                <filter id="glowEffect" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3" result="blur" />
+                                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                                </filter>
+                            </defs>
+
+                            <!-- Ground Horizon Line -->
+                            <line x1="20" y1="110" x2="320" y2="110" stroke="#334155" stroke-width="2"
+                                stroke-linecap="round" />
+
+                            <!-- Sun Path Arc -->
+                            <path d="M 30 110 A 140 85 0 0 1 310 110" fill="none" stroke="url(#arcGlow)"
+                                stroke-width="2.5" class="sun-path-line" />
+
+                            <!-- Solar Tracker Panel (Tilts towards Sun) -->
+                            <g transform="translate(170, 110)">
+                                <!-- Tracker Mount Post -->
+                                <line x1="0" y1="0" x2="0" y2="-22" stroke="#64748B" stroke-width="4"
+                                    stroke-linecap="round" />
+                                <!-- Panel Tilt Assembly (-22 deg tracking) -->
+                                <g transform="rotate(-18, 0, -22)">
+                                    <rect x="-35" y="-27" width="70" height="8" rx="2" fill="#0EA5E9" stroke="#38BDF8"
+                                        stroke-width="1.5" />
+                                    <!-- Cell Grid Lines -->
+                                    <line x1="-18" y1="-27" x2="-18" y2="-19" stroke="#0284C7" stroke-width="1" />
+                                    <line x1="0" y1="-27" x2="0" y2="-19" stroke="#0284C7" stroke-width="1" />
+                                    <line x1="18" y1="-27" x2="18" y2="-19" stroke="#0284C7" stroke-width="1" />
+                                </g>
+                                <circle cx="0" cy="-22" r="3" fill="#F8FAFC" />
+                            </g>
+
+                            <!-- Sun Position Orb on Arc -->
+                            <g transform="translate(205, 36)" filter="url(#glowEffect)">
+                                <circle cx="0" cy="0" r="14" fill="url(#sunBall)" />
+                                <circle cx="0" cy="0" r="22" fill="#F59E0B" opacity="0.25" />
+                            </g>
+
+                            <!-- Sun Rays Ray Lines -->
+                            <line x1="200" y1="46" x2="175" y2="82" stroke="#FBBF24" stroke-width="1.5"
+                                stroke-dasharray="3 3" opacity="0.7" />
+                        </svg>
+
+                        <div
+                            class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top border-secondary border-opacity-10">
+                            <span
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1">
+                                <i class="bi bi-cpu me-1"></i> Dual-Axis Tracking: Active
+                            </span>
+                            <span class="text-secondary small">
+                                Optimal Panel Angle: <strong class="text-white">32.4°</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2nd Div: KPI Metrics Grid (6 Solar Cards - 2 per line on mobile) -->
+        <section class="kpi-metrics-section mb-4" aria-label="Solar Readings and Power Metrics">
+            {% if latest_reading %}
+            <div class="row g-2 g-md-3">
+                <!-- Card 1: Cumulative Generation -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Solar Energy (Cumulative)
+                                </span>
+                                <div class="metric-value mt-1">
+                                    {{ latest_reading.generation_kwh }} <span
+                                        class="fs-5 text-secondary fw-normal">kWh</span>
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-amber">
+                                <i class="bi bi-sun-fill"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            <div class="text-success small fw-semibold text-truncate">
+                                {% if latest_delta != None %}
+                                <i class="bi bi-arrow-up-circle-fill me-1"></i>+{{ latest_delta }} kWh
+                                {% else %}
+                                <i class="bi bi-check-circle-fill me-1"></i>Up to date
+                                {% endif %}
+                            </div>
+                            <span class="text-muted small">{{ latest_reading.reading_date|date:"d M Y" }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Real-time Power -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Instant Power / IMD
+                                </span>
+                                <div class="metric-value mt-1 text-success">
+                                    {% if latest_reading.solar_power_kw != None %}
+                                    {{ latest_reading.solar_power_kw }} <span
+                                        class="fs-5 text-secondary fw-normal">kW</span>
+                                    {% else %}
+                                    <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-emerald">
+                                <i class="bi bi-lightning-charge-fill"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            <div class="text-secondary small text-truncate">
+                                {% if capacity_utilization != None %}
+                                <span class="text-emerald fw-semibold">{{ capacity_utilization }}%</span> of {{
+                                capacity_kw }} kW
+                                {% else %}
+                                Peak tracking
+                                {% endif %}
+                            </div>
+                            <span class="text-muted small">Live</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Torrent Grid Export (EP 1) -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Torrent Grid Export (EP 1)
+                                </span>
+                                <div class="metric-value mt-1 text-info">
+                                    {% if latest_reading.grid_export_kwh != None %}
+                                    {{ latest_reading.grid_export_kwh }} <span
+                                        class="fs-5 text-secondary fw-normal">kWh</span>
+                                    {% else %}
+                                    <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-cyan">
+                                <i class="bi bi-arrow-up-right-square-fill"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            <span class="text-info small fw-semibold text-truncate">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>Sent to grid
+                            </span>
+                            <span class="text-muted small">Export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4: Torrent Grid Import (IP) -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Torrent Grid Import (IP)
+                                </span>
+                                <div class="metric-value mt-1 text-danger">
+                                    {% if latest_reading.grid_import_kwh != None %}
+                                    {{ latest_reading.grid_import_kwh }} <span
+                                        class="fs-5 text-secondary fw-normal">kWh</span>
+                                    {% else %}
+                                    <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-rose">
+                                <i class="bi bi-arrow-down-left-square-fill"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            <span class="text-secondary small text-truncate">
+                                <i class="bi bi-plug-fill me-1"></i>Grid Import
+                            </span>
+                            <span class="text-muted small">Import</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 5: Net Export Energy Balance -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Net Energy Balance
+                                </span>
+                                <div
+                                    class="metric-value mt-1 {% if is_net_exporter %}text-success{% else %}text-warning{% endif %}">
+                                    {% if net_export != None %}
+                                    {% if net_export >= 0 %}+{% endif %}{{ net_export }} <span
+                                        class="fs-5 text-secondary fw-normal">kWh</span>
+                                    {% else %}
+                                    <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-emerald">
+                                <i class="bi bi-battery-charging"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            {% if is_net_exporter %}
+                            <span class="badge"
+                                style="background: rgba(16, 185, 129, 0.15); color: #047857; border: 1px solid rgba(16, 185, 129, 0.35); padding: 4px 8px; font-weight: 700; font-size: 0.72rem;">
+                                <i class="bi bi-patch-check-fill me-1"></i> Exporter
+                            </span>
+                            {% else %}
+                            <span class="badge"
+                                style="background: rgba(245, 158, 11, 0.15); color: #B45309; border: 1px solid rgba(245, 158, 11, 0.35); padding: 4px 8px; font-weight: 700; font-size: 0.72rem;">
+                                Consumer
+                            </span>
+                            {% endif %}
+                            <span class="text-muted small">Balance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 6: Torrent Peak Demand (IP MD) -->
+                <div class="col-6 col-xl-4">
+                    <div class="glass-card p-3 p-md-4 h-100 position-relative overflow-hidden">
+                        <div class="d-flex justify-content-between align-items-start mb-2 mb-md-3">
+                            <div>
+                                <span
+                                    class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
+                                    Torrent Max Demand
+                                </span>
+                                <div class="metric-value mt-1 text-purple" style="color: #7E22CE !important;">
+                                    {% if latest_reading.torrent_ip_md_kw != None %}
+                                    {{ latest_reading.torrent_ip_md_kw }} <span
+                                        class="fs-5 text-secondary fw-normal">kW</span>
+                                    {% else %}
+                                    <span class="text-secondary">—</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="metric-icon-box icon-purple">
+                                <i class="bi bi-speedometer2"></i>
+                            </div>
+                        </div>
+
+                        <div
+                            class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
+                            <span class="text-secondary small text-truncate">
+                                <i class="bi bi-activity me-1"></i>Peak limit
+                            </span>
+                            <span class="text-muted small">MD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="glass-card p-5 text-center">
+                <i class="bi bi-sun display-3 text-warning mb-3"></i>
+                <h3 class="fw-bold text-white">No Meter Readings Recorded Yet</h3>
+                <p class="text-secondary mb-4">Add your first reading to begin tracking solar generation and grid
+                    analytics.</p>
+                <a href="{% url 'core:reading-add' %}" class="btn btn-solar-primary">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Add First Reading
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- 3rd Div: Generation Analytics & Interactive Chart Section -->
+        <section class="solar-chart-section mb-4" id="solar-chart-section"
+            aria-label="Solar Generation Chart & Analytics">
+            <div class="glass-card p-3 p-md-4">
+                <!-- Header with Filters -->
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3 mb-md-4">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="h5 h4-md fw-bold text-white mb-0">{{ chart_title }}</h2>
+                            <span
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-0-5 small" style="font-size: 0.72rem;">
+                                {% if period == "year" %}Annual{% else %}Monthly{% endif %}
+                            </span>
+                        </div>
+                        <p class="text-secondary small mb-0 mt-1 d-none d-md-block">
+                            Select a month to inspect daily solar generation or view monthly output across the year.
+                        </p>
+                    </div>
+
+                    <!-- Month Selector Form with Auto-Anchor (Compact on Mobile) -->
+                    <form method="get" action="#solar-chart-section" class="d-flex align-items-center flex-shrink-0" id="filterForm">
+                        <div>
+                            <select name="month" id="monthSelect" class="form-select form-select-dark"
+                                onchange="document.getElementById('filterForm').submit()">
+                                <option value="all" {% if period == "year" %}selected{% endif %}>
+                                    📅 All Months
+                                </option>
+                                {% for month_number, month_name in months %}
+                                <option value="{{ month_number }}" {% if period == "month" and selected_month == month_number %}selected{% endif %}>
+                                    {{ month_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Period Summary Statistics Pills -->
+                <div class="d-flex flex-wrap gap-3 mb-4 p-3 rounded-4 stat-pills-bar"
+                    style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-3 icon-amber"
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                            <i class="bi bi-calculator"></i>
+                        </div>
+                        <div>
+                            <span class="text-secondary small">Total Generated:</span>
+                            <strong class="text-white ms-1">{{ period_total }} kWh</strong>
+                        </div>
+                    </div>
+
+                    <div class="vr bg-secondary opacity-25 d-none d-md-block"></div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-3 icon-emerald"
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                            <i class="bi bi-graph-up-arrow"></i>
+                        </div>
+                        <div>
+                            <span class="text-secondary small">Monthly Average:</span>
+                            <strong class="text-success ms-1">{{ period_avg }} kWh/day</strong>
+                        </div>
+                    </div>
+
+                    <div class="vr bg-secondary opacity-25 d-none d-md-block"></div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-3 icon-cyan"
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                            <i class="bi bi-trophy-fill"></i>
+                        </div>
+                        <div>
+                            <span class="text-secondary small">Highest Single Day:</span>
+                            <strong class="text-info ms-1">{{ period_max }} kWh</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart.js Container (Single Screen Fit, No Scroll) -->
+                <div class="solar-chart-box">
+                    <canvas id="solarChart" aria-label="Solar generation chart" role="img"></canvas>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- 4th Div: Recent Meter Readings Log Table -->
+        {% if recent_readings %}
+        <section class="recent-readings-section mb-5" aria-label="Recent Readings Log">
+            <div class="glass-card p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="h5 fw-bold text-white mb-0">Recent Meter Readings Log</h3>
+                        <span class="text-secondary small">Latest recorded entries and daily solar yield</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span
+                            class="badge bg-secondary-subtle text-secondary border border-secondary-subtle d-inline-flex d-md-none align-items-center gap-1"
+                            style="font-size: 0.72rem; padding: 6px 10px;">
+                            <i class="bi bi-arrow-left-right"></i> Scroll Table
+                        </span>
+                        <a href="{% url 'core:reading-add' %}" class="btn btn-sm btn-solar-glass">
+                            <i class="bi bi-plus-lg me-1"></i> Add Entry
+                        </a>
+                    </div>
+                </div>
+
+                <div class="solar-table-wrap">
+                    <table class="table solar-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Solar Generation</th>
+                                <th>Daily Delta</th>
+                                <th>Power (kW)</th>
+                                <th>Grid Export</th>
+                                <th>Grid Import</th>
+                                <th>Net Surplus</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in recent_readings %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold text-white">
+                                        <i class="bi bi-calendar3 me-2 text-warning opacity-75"></i>
+                                        {{ item.reading.reading_date|date:"d M Y" }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-white">{{ item.reading.generation_kwh }} kWh</span>
+                                </td>
+                                <td>
+                                    {% if item.delta != None %}
+                                    <span class="badge-delta">
+                                        <i class="bi bi-arrow-up-short"></i>+{{ item.delta }} kWh
+                                    </span>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.reading.solar_power_kw != None %}
+                                    <span class="text-success fw-semibold">{{ item.reading.solar_power_kw }} kW</span>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.reading.grid_export_kwh != None %}
+                                    <span class="text-info">{{ item.reading.grid_export_kwh }} kWh</span>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.reading.grid_import_kwh != None %}
+                                    <span class="text-danger">{{ item.reading.grid_import_kwh }} kWh</span>
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if item.reading.torrent_ep_kwh_2 != None %}
+                                    {% if item.reading.torrent_ep_kwh_2 >= 0 %}
+                                    <span style="color: #34D399; font-weight: 700;">+{{ item.reading.torrent_ep_kwh_2 }}
+                                        kWh</span>
+                                    {% else %}
+                                    <span style="color: #FBBF24; font-weight: 700;">{{ item.reading.torrent_ep_kwh_2 }}
+                                        kWh</span>
+                                    {% endif %}
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        {% else %}
+        <section class="recent-readings-section mb-5" aria-label="No Readings Yet">
+            <div class="glass-card p-5 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 56px; height: 56px; border-radius: 16px; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3);">
+                    <i class="bi bi-calendar-plus text-warning fs-2"></i>
+                </div>
+                <h3 class="h5 fw-bold text-white mb-2">No Meter Readings Logged Yet</h3>
+                <p class="text-secondary small mx-auto mb-4" style="max-width: 480px;">
+                    Welcome to your private solar dashboard! Start logging your daily solar inverter and bi-directional
+                    meter readings to unlock generation graphs and automated Torrent Power billing.
+                </p>
+                <a href="{% url 'core:reading-add' %}" class="btn btn-solar-primary">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Add Your First Reading
+                </a>
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <!-- Footer (Always Outside Main and at the very bottom) -->
+    <footer
+        class="dashboard-footer text-center py-4 text-secondary small border-top border-secondary border-opacity-10">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-1">
+            <i class="bi bi-sun-fill text-warning"></i>
+            <span class="fw-semibold text-white">SolarTrack</span>
+            <span>· Intelligent Solar Tracker Platform</span>
+        </div>
+        <div>Automated Sun Tracking &bull; Clean Renewable Power &bull; Net Energy Management</div>
+    </footer>
+
+    <!-- Chart Data Scripts -->
+    {{ chart_labels|json_script:"chart-labels" }}
+    {{ daily_values|json_script:"daily-values" }}
+    {{ cumulative_values|json_script:"cumulative-values" }}
+    {{ x_axis_title|json_script:"x-axis-title" }}
+    {{ period|json_script:"period-type" }}
+    {{ selected_month_name|json_script:"selected-month-name" }}
+    {{ selected_year|json_script:"selected-year" }}
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const labels = JSON.parse(document.getElementById("chart-labels").textContent);
+            const dailyValues = JSON.parse(document.getElementById("daily-values").textContent);
+            const cumulativeValues = JSON.parse(document.getElementById("cumulative-values").textContent);
+            const xAxisTitle = document.getElementById("x-axis-title") ? JSON.parse(document.getElementById("x-axis-title").textContent) : "Date";
+            const periodType = document.getElementById("period-type") ? JSON.parse(document.getElementById("period-type").textContent) : "month";
+            const monthName = document.getElementById("selected-month-name") ? JSON.parse(document.getElementById("selected-month-name").textContent) : "";
+            const yearValue = document.getElementById("selected-year") ? JSON.parse(document.getElementById("selected-year").textContent) : "";
+
+            const canvas = document.getElementById("solarChart");
+            if (!canvas) return;
+
+            const ctx = canvas.getContext("2d");
+
+            // Gradient for Daily Generation Bars (Vivid Emerald Green)
+            const emeraldGradient = ctx.createLinearGradient(0, 0, 0, 360);
+            emeraldGradient.addColorStop(0, "rgba(16, 185, 129, 0.95)");
+            emeraldGradient.addColorStop(1, "rgba(5, 150, 105, 0.30)");
+
+            const emeraldBorder = "#059669";
+
+            // Gradient for Cumulative Line (Vivid Solar Gold / Amber)
+            const goldGradient = ctx.createLinearGradient(0, 0, 0, 360);
+            goldGradient.addColorStop(0, "rgba(245, 158, 11, 0.32)");
+            goldGradient.addColorStop(1, "rgba(245, 158, 11, 0.01)");
+
+            const solarChart = new Chart(canvas, {
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            type: "bar",
+                            label: "Daily Generation (kWh)",
+                            data: dailyValues,
+                            backgroundColor: emeraldGradient,
+                            borderColor: emeraldBorder,
+                            borderWidth: 1.5,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                            yAxisID: "y",
+                            order: 2,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.8,
+                        },
+                        {
+                            type: "line",
+                            label: "Cumulative Total (kWh)",
+                            data: cumulativeValues,
+                            borderColor: "#D97706",
+                            backgroundColor: goldGradient,
+                            borderWidth: 2.5,
+                            fill: true,
+                            pointBackgroundColor: "#D97706",
+                            pointBorderColor: "#FFFFFF",
+                            pointBorderWidth: 1.5,
+                            pointRadius: 2.5,
+                            pointHoverRadius: 6,
+                            pointHoverBackgroundColor: "#F59E0B",
+                            pointHoverBorderColor: "#FFFFFF",
+                            tension: 0.25,
+                            spanGaps: false,
+                            yAxisID: "y1",
+                            order: 1,
+                        },
+                    ],
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    interaction: {
+                        mode: "index",
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            align: "end",
+                            labels: {
+                                color: "#1E293B",
+                                font: {
+                                    family: "'Plus Jakarta Sans', sans-serif",
+                                    size: 12,
+                                    weight: 700,
+                                },
+                                usePointStyle: true,
+                                pointStyle: "circle",
+                                padding: 18,
+                            },
+                        },
+                        tooltip: {
+                            backgroundColor: "#FFFFFF",
+                            titleColor: "#0F172A",
+                            bodyColor: "#334155",
+                            borderColor: "#10B981",
+                            borderWidth: 1.5,
+                            padding: 12,
+                            boxPadding: 6,
+                            usePointStyle: true,
+                            cornerRadius: 12,
+                            callbacks: {
+                                title: function (context) {
+                                    if (!context.length) return "";
+                                    const item = context[0];
+                                    if (periodType === "month") {
+                                        return "Date: " + item.label + " " + monthName + " " + yearValue;
+                                    }
+                                    return "Month: " + item.label + " " + yearValue;
+                                },
+                                label: function (context) {
+                                    let label = context.dataset.label || "";
+                                    let val = context.parsed.y;
+                                    if (val !== null && val !== undefined) {
+                                        return ` ${label}: ${val.toFixed(2)} kWh`;
+                                    }
+                                    return ` ${label}: No Reading`;
+                                }
+                            }
+                        },
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                color: "rgba(0, 0, 0, 0.05)",
+                                drawBorder: false,
+                            },
+                            ticks: {
+                                color: "#334155",
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    size: 11,
+                                    weight: 700,
+                                },
+                                maxRotation: 0,
+                                autoSkip: true,
+                                maxTicksLimit: 14,
+                                padding: 6,
+                            },
+                            title: {
+                                display: true,
+                                text: xAxisTitle,
+                                color: "#0F172A",
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    size: 13,
+                                    weight: 800,
+                                },
+                                padding: { top: 10, bottom: 2 },
+                            },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            position: "left",
+                            grid: {
+                                color: "rgba(0, 0, 0, 0.05)",
+                                drawBorder: false,
+                            },
+                            ticks: {
+                                color: "#059669",
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    size: 12,
+                                    weight: 700,
+                                },
+                            },
+                            title: {
+                                display: false,
+                            },
+                        },
+                        y1: {
+                            beginAtZero: false,
+                            position: "right",
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            ticks: {
+                                color: "#D97706",
+                                font: {
+                                    family: "'Outfit', sans-serif",
+                                    size: 12,
+                                    weight: 700,
+                                },
+                            },
+                            title: {
+                                display: false,
+                            },
+                        },
+                    },
+                },
+            });
+
+            // Automatically position directly at the chart section if month was selected
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has("month") || window.location.hash === "#solar-chart-section") {
+                const chartElement = document.getElementById("solar-chart-section");
+                if (chartElement) {
+                    chartElement.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

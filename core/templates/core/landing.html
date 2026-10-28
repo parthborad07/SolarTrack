@@ -1,0 +1,1505 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SolarTrack · Intelligent Rooftop Solar Analytics & Net-Metering</title>
+    <meta name="description"
+        content="SolarTrack is an intelligent solar analytics platform for rooftop solar owners. Track solar generation, bi-directional grid net-metering (IP/EP), and calculate Torrent Power R-LT electricity bills.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons (Local with CDN Fallback) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Theme Preference Initialization -->
+    <script>
+        (function () {
+            localStorage.setItem("solartrack_theme", "light");
+            document.documentElement.setAttribute("data-bs-theme", "light");
+        })();
+    </script>
+
+    <style>
+        :root {
+            --bg-base: #F8FAFC;
+            --bg-surface: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-card-hover: #FFFFFF;
+            --border-subtle: #E2E8F0;
+            --border-glow: #CBD5E1;
+            --border-amber: rgba(245, 158, 11, 0.45);
+            
+            --solar-amber: #D97706;
+            --solar-amber-light: #F59E0B;
+            --solar-emerald: #059669;
+            --solar-cyan: #0284C7;
+            
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+            --card-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.03);
+            --card-shadow-hover: 0 16px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 14px -2px rgba(245, 158, 11, 0.16);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(at 12% 10%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
+                radial-gradient(at 88% 18%, rgba(16, 185, 129, 0.06) 0px, transparent 40%),
+                radial-gradient(at 50% 80%, rgba(6, 182, 212, 0.05) 0px, transparent 50%),
+                linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-font {
+            font-family: 'Outfit', sans-serif;
+            color: #0F172A;
+            letter-spacing: -0.02em;
+        }
+
+        p, span, li, a {
+            color: inherit;
+        }
+
+        /* High-Contrast Color Utility Overrides for Crystal-Clear Text */
+        .text-white {
+            color: #0F172A !important;
+        }
+
+        .text-secondary {
+            color: #334155 !important;
+        }
+
+        .text-muted {
+            color: #64748B !important;
+        }
+
+        .text-warning {
+            color: #B45309 !important;
+        }
+
+        .text-info {
+            color: #0369A1 !important;
+        }
+
+        .text-emerald {
+            color: #047857 !important;
+        }
+
+        .border-secondary {
+            border-color: #E2E8F0 !important;
+        }
+
+        /* Frosted Glass Navigation Bar */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .navbar-brand:hover .navbar-brand-logo {
+            transform: scale(1.08) rotate(6deg);
+            box-shadow: 0 6px 22px rgba(245, 158, 11, 0.55);
+        }
+
+        /* Nav Links */
+        .nav-link-solar {
+            color: #334155 !important;
+            font-size: 0.95rem;
+            font-weight: 600;
+            padding: 8px 16px !important;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-link-solar:hover {
+            color: #D97706 !important;
+            background: rgba(245, 158, 11, 0.08);
+            transform: translateY(-1px);
+        }
+
+        /* Nav Sign In Button */
+        .btn-nav-signin {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 700;
+            font-size: 0.92rem;
+            border-radius: 12px;
+            padding: 9px 22px;
+            border: none;
+            box-shadow: 0 4px 16px rgba(217, 119, 6, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+
+        .btn-nav-signin:hover {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(245, 158, 11, 0.5);
+            color: #0F172A !important;
+        }
+
+        /* Mobile Drawer Styling */
+        @media (max-width: 991.98px) {
+            .navbar-collapse {
+                background: #FFFFFF;
+                border: 1px solid #E2E8F0;
+                border-radius: 18px;
+                padding: 20px 22px;
+                margin-top: 14px;
+                box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.1);
+            }
+
+            .nav-link-solar {
+                padding: 10px 16px !important;
+                border-radius: 10px;
+                font-size: 1rem;
+            }
+
+            .nav-link-solar:hover {
+                background: rgba(245, 158, 11, 0.1);
+                color: #D97706 !important;
+            }
+        }
+
+        /* Cards */
+        .glass-card {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow) !important;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: #FCD34D !important;
+            box-shadow: var(--card-shadow-hover) !important;
+        }
+
+        /* Hero Section with Highlighted Solar Image */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 110px;
+            padding-bottom: 80px;
+            background: 
+                radial-gradient(circle at 78% 22%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 18% 75%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+                linear-gradient(90deg, rgba(248, 250, 252, 0.88) 0%, rgba(248, 250, 252, 0.72) 48%, rgba(248, 250, 252, 0.40) 100%),
+                linear-gradient(180deg, rgba(248, 250, 252, 0.45) 0%, rgba(248, 250, 252, 0.70) 65%, #F8FAFC 100%),
+                url('{% static "core/images/solar_hero.jpg" %}') center center / cover no-repeat fixed;
+        }
+
+        /* Hero Image Showcase Card Highlight */
+        .hero-architecture-card {
+            border: 2px solid rgba(245, 158, 11, 0.5) !important;
+            box-shadow: 0 20px 45px -12px rgba(245, 158, 11, 0.25), 0 0 35px rgba(245, 158, 11, 0.12) !important;
+            transition: all 0.35s ease;
+        }
+        .hero-architecture-card:hover {
+            border-color: #F59E0B !important;
+            box-shadow: 0 24px 50px -10px rgba(245, 158, 11, 0.4), 0 0 45px rgba(245, 158, 11, 0.2) !important;
+            transform: translateY(-3px);
+        }
+
+        .hero-image-showcase {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 2px solid #F59E0B;
+            box-shadow: 0 12px 28px -6px rgba(245, 158, 11, 0.35), 0 0 20px rgba(245, 158, 11, 0.2);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+            background: #0F172A;
+        }
+        .hero-image-showcase:hover {
+            transform: scale(1.02);
+            box-shadow: 0 18px 36px -6px rgba(245, 158, 11, 0.5), 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+        .hero-showcase-img {
+            height: 220px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease, filter 0.5s ease;
+            filter: contrast(1.08) saturate(1.15) brightness(1.02);
+        }
+        .hero-image-showcase:hover .hero-showcase-img {
+            transform: scale(1.05);
+            filter: contrast(1.12) saturate(1.22) brightness(1.04);
+        }
+        .hero-image-badge-bar {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 2;
+        }
+        .hero-image-specs {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(15, 23, 42, 0.85) 100%);
+            z-index: 2;
+        }
+
+        /* Glowing High-Contrast Gradients */
+        .solar-gradient-text {
+            background: linear-gradient(135deg, #D97706 0%, #B45309 50%, #92400E 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            font-weight: 800;
+        }
+
+        .emerald-gradient-text {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            font-weight: 800;
+        }
+
+        /* Hero Pill Badge */
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 50px;
+            background: #FEF3C7 !important;
+            border: 1px solid #FCD34D !important;
+            color: #92400E !important;
+            font-size: 0.92rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.12);
+        }
+
+        /* Buttons */
+        .btn-solar-primary {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 28px;
+            box-shadow: 0 8px 22px rgba(217, 119, 6, 0.35);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            text-decoration: none;
+        }
+
+        .btn-solar-primary:hover {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+            color: #0F172A !important;
+            text-shadow: none;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-solar-glass {
+            background: #FFFFFF !important;
+            color: #0F172A !important;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            border: 1.5px solid #CBD5E1 !important;
+            border-radius: 14px;
+            padding: 14px 26px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .btn-solar-glass:hover {
+            background: #F8FAFC !important;
+            color: #0F172A !important;
+            border-color: #94A3B8 !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+        }
+
+        /* Spinning Sun Animation */
+        .sun-spin {
+            animation: spin-slow 22s linear infinite;
+        }
+
+        @keyframes spin-slow {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Feature Icon Box */
+        .feature-icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .glass-card:hover .feature-icon-box {
+            transform: scale(1.1) rotate(4deg);
+        }
+
+        /* Table Design */
+        .table-custom-glass {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 10px;
+        }
+
+        .table-custom-glass thead th {
+            font-size: 0.85rem;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+        }
+
+        .table-custom-glass tbody tr {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+            transition: all 0.2s ease;
+        }
+
+        .table-custom-glass tbody tr td {
+            padding: 16px;
+            border: none;
+            color: #0F172A;
+            font-weight: 500;
+        }
+
+        .table-custom-glass tbody tr td:first-child {
+            border-top-left-radius: 14px;
+            border-bottom-left-radius: 14px;
+        }
+
+        .table-custom-glass tbody tr td:last-child {
+            border-top-right-radius: 14px;
+            border-bottom-right-radius: 14px;
+        }
+
+        .table-custom-glass tbody tr:hover {
+            transform: translateX(4px);
+            background: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+            border-color: #FCD34D;
+        }
+
+        /* Section Spacing */
+        .section-padding {
+            padding-top: 90px;
+            padding-bottom: 90px;
+        }
+
+        .step-number-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.25);
+        }
+
+        /* Flow Diagram Cards */
+        .flow-step-card {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 18px;
+            padding: 24px;
+            height: 100%;
+            position: relative;
+            box-shadow: var(--card-shadow) !important;
+        }
+
+        /* Range Slider */
+        .solar-range-input {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #E2E8F0;
+            outline: none;
+            accent-color: #D97706;
+            cursor: pointer;
+        }
+
+        @media (max-width: 991px) {
+            .hero-section {
+                padding-top: 90px;
+                text-align: center;
+            }
+
+            .hero-cta-group {
+                justify-content: center;
+            }
+        }
+
+        /* Section Backgrounds */
+        #about {
+            background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 50%, #F8FAFC 100%);
+        }
+
+        #features {
+            background: #F8FAFC;
+        }
+
+        #how-it-works {
+            background: #F1F5F9;
+        }
+
+        #calculator {
+            background: #F8FAFC;
+        }
+
+        #faq {
+            background: #F1F5F9;
+        }
+
+        .calc-result-box {
+            background: #FFFFFF !important;
+            border: 1.5px solid #FCD34D !important;
+            box-shadow: 0 12px 30px -8px rgba(245, 158, 11, 0.15) !important;
+            border-radius: 18px;
+        }
+
+        footer {
+            background: #FFFFFF !important;
+            border-top: 1px solid #E2E8F0 !important;
+        }
+
+        footer a.text-secondary:hover {
+            color: #D97706 !important;
+        }
+
+        /* Modern High-Contrast Accordion */
+        .accordion-item {
+            background: #FFFFFF !important;
+            border: 1px solid #E2E8F0 !important;
+            border-radius: 16px !important;
+            overflow: hidden;
+            box-shadow: var(--card-shadow) !important;
+        }
+
+        .accordion-button {
+            color: #0F172A !important;
+            background: #FFFFFF !important;
+            font-weight: 700 !important;
+            font-size: 1.05rem;
+            padding: 18px 24px;
+        }
+
+        .accordion-button:not(.collapsed) {
+            color: #D97706 !important;
+            background: #FFFBEB !important;
+            box-shadow: none !important;
+        }
+
+        .accordion-body {
+            color: #334155 !important;
+            font-size: 0.96rem;
+            line-height: 1.7;
+            padding: 20px 24px;
+        }
+
+        /* Badges */
+        .badge.bg-warning-subtle {
+            background-color: #FEF3C7 !important;
+            border: 1px solid #FCD34D !important;
+            color: #92400E !important;
+            font-weight: 700;
+        }
+
+        .badge.bg-info-subtle {
+            background-color: #E0F2FE !important;
+            border: 1px solid #BAE6FD !important;
+            color: #0369A1 !important;
+            font-weight: 700;
+        }
+
+        .badge.bg-success-subtle {
+            background-color: #ECFDF5 !important;
+            border: 1px solid #A7F3D0 !important;
+            color: #047857 !important;
+            font-weight: 700;
+        }
+
+        .bg-dark.bg-opacity-50,
+        .bg-dark {
+            background-color: #F1F5F9 !important;
+            border-color: #CBD5E1 !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sticky Navigation Bar -->
+    <header>
+        <nav class="navbar navbar-expand-lg glass-nav fixed-top py-2 py-lg-3" id="mainNav">
+            <div class="container-fluid px-3 px-md-4">
+                <!-- Brand Logo -->
+                <a class="navbar-brand d-flex align-items-center gap-2 py-0" href="{% url 'core:landing' %}">
+                    <div class="navbar-brand-logo">
+                        <i class="bi bi-sun-fill text-dark fs-5 sun-spin"></i>
+                    </div>
+                    <span class="fs-4 fw-bold brand-font text-white letter-spacing-tight">SolarTrack</span>
+                    <span
+                        class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle d-none d-xl-inline-block px-2 py-1 ms-1"
+                        style="font-size: 0.72rem; font-weight: 600;">
+                        Rooftop Intelligence
+                    </span>
+                </a>
+
+                <!-- Mobile Controls: Hamburger -->
+                <div class="d-flex align-items-center gap-2 d-lg-none">
+                    <button class="navbar-toggler border-0 p-2 text-dark shadow-none" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                        <i class="bi bi-list fs-2 text-warning"></i>
+                    </button>
+                </div>
+
+                <!-- Nav Links & Actions -->
+                <div class="collapse navbar-collapse mt-3 mt-lg-0" id="navMenu">
+                    <ul class="navbar-nav mx-auto mb-3 mb-lg-0 gap-1 gap-lg-1 text-center align-items-center">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-solar" href="#about">About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-solar" href="#how-it-works">How It Works</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-solar" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-solar" href="#calculator">Simulator</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-solar" href="#faq">FAQ</a>
+                        </li>
+                    </ul>
+
+                    <div
+                        class="d-flex align-items-center justify-content-center gap-2 pt-2 pt-lg-0">
+                        {% if is_auth %}
+                        <a href="{% url 'core:dashboard' %}" class="btn-nav-signin">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <form method="post" action="{% url 'logout' %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 px-3 py-2 ms-1"
+                                title="Sign Out">
+                                <i class="bi bi-box-arrow-right"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <a href="{% url 'login' %}?next={% url 'core:dashboard' %}" class="btn-nav-signin">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            <span>Sign In / Sign Up</span>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO SECTION -->
+        <section class="hero-section" id="hero">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="row align-items-center g-5">
+
+                    <!-- Left Hero Content -->
+                    <div class="col-12 col-lg-7">
+                        <div class="hero-pill">
+                            <i class="bi bi-stars"></i> Intelligent Rooftop Solar & Net-Metering Platform
+                        </div>
+
+                        <h1 class="display-4 fw-black text-white lh-sm mb-3">
+                            Track Every Watt. <br>
+                            <span class="solar-gradient-text">Master Your Solar Savings.</span>
+                        </h1>
+
+                        <p class="lead text-secondary mb-4 fs-5" style="max-width: 680px;">
+                            <strong>SolarTrack</strong> is an intelligent rooftop solar monitoring and net-metering
+                            analytics platform.
+                            Understand your solar inverter generation, track bi-directional grid import/export (IP/EP),
+                            and automatically compute official Torrent Power R-LT residential electricity bills with
+                            verified savings.
+                        </p>
+
+                        <!-- CTA Group (Login First) -->
+                        <div class="d-flex flex-wrap align-items-center gap-3 mb-5 hero-cta-group">
+                            {% if is_auth %}
+                            <a href="{% url 'core:dashboard' %}" class="btn-solar-primary">
+                                <i class="bi bi-speedometer2 me-2"></i> Open Dashboard
+                            </a>
+                            {% else %}
+                            <a href="{% url 'login' %}?next={% url 'core:dashboard' %}" class="btn-solar-primary">
+                                <i class="bi bi-box-arrow-in-right me-2"></i> Sign In / Sign Up
+                            </a>
+                            {% endif %}
+
+                            <a href="#about" class="btn-solar-glass">
+                                <i class="bi bi-info-circle me-2 text-warning"></i> What is a Solar Tracker?
+                            </a>
+                        </div>
+
+                        <!-- 3 Educational Value Pillars -->
+                        <div class="row g-3">
+                            <div class="col-12 col-sm-4">
+                                <div class="p-3 rounded-4 glass-card text-center text-sm-start h-100">
+                                    <div class="text-warning fw-bold fs-5 mb-1 brand-font">
+                                        <i class="bi bi-arrow-left-right me-1"></i> Net Metering
+                                    </div>
+                                    <div class="small text-secondary">Automated Grid Import & Export (IP/EP) balance
+                                        auditing.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="p-3 rounded-4 glass-card text-center text-sm-start h-100">
+                                    <div class="text-emerald fw-bold fs-5 mb-1 brand-font emerald-gradient-text">
+                                        <i class="bi bi-receipt-cutoff me-1"></i> Torrent Power
+                                    </div>
+                                    <div class="small text-secondary">Official R-LT telescopic slabs, FPPPA & duty
+                                        calculation.</div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <div class="p-3 rounded-4 glass-card text-center text-sm-start h-100">
+                                    <div class="text-info fw-bold fs-5 mb-1 brand-font">
+                                        <i class="bi bi-cash-stack me-1"></i> Genuine ROI
+                                    </div>
+                                    <div class="small text-secondary">Know exactly how much money your rooftop solar is
+                                        saving.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right Architectural Concept Card with Highlighted Image Showcase -->
+                    <div class="col-12 col-lg-5">
+                        <div class="glass-card p-4 p-md-4 position-relative shadow-lg hero-architecture-card">
+                            <!-- Highlighted Solar Plant Image Showcase -->
+                            <div class="hero-image-showcase mb-3 position-relative overflow-hidden">
+                                <img src="{% static 'core/images/solar_hero.jpg' %}" 
+                                     alt="High-Efficiency Rooftop Solar Panels" 
+                                     class="hero-showcase-img w-100">
+                                <div class="hero-image-badge-bar d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning text-dark fw-bold px-3 py-1-5 rounded-pill shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                                        <i class="bi bi-sun-fill text-dark"></i> Rooftop Solar Array
+                                    </span>
+                                    <span class="badge bg-success text-white fw-bold px-3 py-1-5 rounded-pill shadow-sm d-inline-flex align-items-center gap-1" style="font-size: 0.78rem;">
+                                        <i class="bi bi-broadcast text-white"></i> Live Grid Synced
+                                    </span>
+                                </div>
+                                <div class="hero-image-specs d-flex align-items-center justify-content-between px-3 py-2">
+                                    <span class="small text-white fw-bold"><i class="bi bi-shield-check text-warning me-1"></i> 3.5 kWp Plant</span>
+                                    <span class="small text-white fw-bold"><i class="bi bi-arrow-repeat text-info me-1"></i> Bi-Directional IP/EP</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom border-secondary border-opacity-25">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="d-inline-block rounded-circle bg-warning"
+                                        style="width: 10px; height: 10px;"></span>
+                                    <span class="fw-bold text-white fs-6">Solar System Architecture</span>
+                                </div>
+                                <span
+                                    class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 fw-semibold">
+                                    Overview
+                                </span>
+                            </div>
+
+                            <div class="d-flex flex-column gap-2 mb-3">
+                                <div
+                                    class="p-2 px-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                                    <div class="d-flex align-items-center gap-2 text-warning fw-bold mb-1 small">
+                                        <i class="bi bi-sun-fill"></i> 1. Rooftop Solar Generation
+                                    </div>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.82rem;">
+                                        Photovoltaic panels convert sunlight into clean DC energy. The inverter tracks cumulative generation units (kWh).
+                                    </p>
+                                </div>
+
+                                <div
+                                    class="p-2 px-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                                    <div class="d-flex align-items-center gap-2 text-info fw-bold mb-1 small">
+                                        <i class="bi bi-arrow-left-right"></i> 2. Bi-Directional Net Meter
+                                    </div>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.82rem;">
+                                        Logs <strong>Import (IP)</strong> drawn from the grid and <strong>Export (EP)</strong> surplus solar sent to the grid.
+                                    </p>
+                                </div>
+
+                                <div
+                                    class="p-2 px-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+                                    <div class="d-flex align-items-center gap-2 text-success fw-bold mb-1 small">
+                                        <i class="bi bi-cpu-fill"></i> 3. SolarTrack Engine
+                                    </div>
+                                    <p class="small text-secondary mb-0" style="font-size: 0.82rem;">
+                                        Computes Net Energy, applies Torrent Power R-LT slabs, and verifies your direct bill savings.
+                                    </p>
+                                </div>
+                            </div>
+
+                            {% if is_auth %}
+                            <a href="{% url 'core:dashboard' %}"
+                                class="btn btn-outline-warning w-100 rounded-3 py-2 fw-semibold">
+                                <i class="bi bi-speedometer2 me-1"></i> Go to Your Dashboard
+                            </a>
+                            {% else %}
+                            <a href="{% url 'login' %}?next={% url 'core:dashboard' %}"
+                                class="btn btn-outline-warning w-100 rounded-3 py-2 fw-semibold">
+                                <i class="bi bi-lock-fill me-1"></i> Sign In to View Your System
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- WHAT IS A SOLAR TRACKER / ABOUT SECTION -->
+        <section class="section-padding" id="about">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="row align-items-center g-5">
+                    <div class="col-12 col-lg-6">
+                        <span
+                            class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                            <i class="bi bi-question-circle me-1"></i> System Understanding
+                        </span>
+                        <h2 class="display-6 fw-bold text-white mb-3">What is a Rooftop Solar Tracker?</h2>
+                        <p class="text-secondary fs-5 mb-4">
+                            Installing rooftop solar is only the first step. To ensure you actually receive the savings
+                            you were promised, you need an energy tracking system.
+                        </p>
+
+                        <div class="d-flex flex-column gap-3">
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="step-number-badge flex-shrink-0"
+                                    style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div>
+                                    <strong class="text-white fs-6">Ensures Utility Billing Accuracy</strong>
+                                    <div class="text-secondary small">
+                                        Electricity distributors like Torrent Power bill on a bi-monthly cycle.
+                                        SolarTrack cross-verifies their calculated energy charges, FPPPA fuel
+                                        adjustments, and solar buyback credits so you are never overcharged.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="step-number-badge flex-shrink-0"
+                                    style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                    <i class="bi bi-activity"></i>
+                                </div>
+                                <div>
+                                    <strong class="text-white fs-6">Detects Generation Drops & Faults Early</strong>
+                                    <div class="text-secondary small">
+                                        Dust accumulation, loose panel wiring, or inverter tripping can reduce solar
+                                        output by 20% to 40%. Daily tracking alerts you to performance anomalies
+                                        immediately.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-start gap-3">
+                                <div class="step-number-badge flex-shrink-0"
+                                    style="width: 40px; height: 40px; font-size: 1.1rem;">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <div>
+                                    <strong class="text-white fs-6">Quantifies Direct Financial ROI</strong>
+                                    <div class="text-secondary small">
+                                        Calculates what your electricity bill would have cost without solar versus what
+                                        you pay now, providing an unambiguous record of direct rupee savings.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="glass-card p-4 p-md-5">
+                            <h4 class="text-white fw-bold mb-4 d-flex align-items-center gap-2">
+                                <i class="bi bi-diagram-3-fill text-warning"></i> Bi-Directional Net-Metering Explained
+                            </h4>
+                            <p class="text-secondary small mb-4">
+                                When you install a grid-tied rooftop solar system, the utility replaces your traditional
+                                meter with a <strong>Bi-Directional Meter</strong> that records two distinct metrics:
+                            </p>
+
+                            <div class="p-3 rounded-3 mb-3"
+                                style="background: rgba(6, 182, 212, 0.1); border: 1px solid rgba(6, 182, 212, 0.3);">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="fw-bold text-info"><i class="bi bi-arrow-down-circle-fill me-1"></i> IP
+                                        (Import Power)</span>
+                                    <span class="badge bg-info text-dark">Grid Draw</span>
+                                </div>
+                                <div class="small text-secondary">
+                                    Electricity drawn from the grid when your home appliances require more power than
+                                    the solar panels are producing (e.g. at night or during heavy AC usage).
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-3 mb-4"
+                                style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3);">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="fw-bold text-warning"><i class="bi bi-arrow-up-circle-fill me-1"></i>
+                                        EP (Export Power)</span>
+                                    <span class="badge bg-warning text-dark">Feed-in Surplus</span>
+                                </div>
+                                <div class="small text-secondary">
+                                    Excess solar electricity generated during peak sunny hours that is sent back into
+                                    the utility grid for feed-in credit.
+                                </div>
+                            </div>
+
+                            <div class="p-3 rounded-3 text-center"
+                                style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);">
+                                <div class="small text-secondary">SolarTrack Golden Rule:</div>
+                                <div class="fw-bold text-white fs-5 my-1">Net Units = Import (IP) − Export (EP)</div>
+                                <div class="small text-emerald">Negative Net Units = Net Exporter (Surplus Credit @
+                                    ₹2.25/unit)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- HOW IT WORKS (3 STEPS) -->
+        <section class="section-padding" id="how-it-works">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="text-center mb-5">
+                    <span
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                        <i class="bi bi-lightning-charge me-1"></i> Workflow
+                    </span>
+                    <h2 class="display-5 fw-bold text-white mb-2">How SolarTrack Works</h2>
+                    <p class="text-secondary mx-auto" style="max-width: 600px;">
+                        A streamlined 3-step workflow to manage your entire rooftop solar energy accounting.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-4">
+                        <div class="flow-step-card text-center">
+                            <div class="step-number-badge mx-auto mb-3">1</div>
+                            <h4 class="text-white fw-bold mb-2">Log Meter Readings</h4>
+                            <p class="text-secondary small mb-0">
+                                Enter your solar inverter reading alongside the bi-directional meter's IP (Import) and
+                                EP (Export) figures. Takes less than 30 seconds.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="flow-step-card text-center">
+                            <div class="step-number-badge mx-auto mb-3">2</div>
+                            <h4 class="text-white fw-bold mb-2">Automated Torrent Power Audit</h4>
+                            <p class="text-secondary small mb-0">
+                                SolarTrack applies official GERC residential tariff slabs, base FPPPA (₹3.72/unit),
+                                regulatory percentages, and 15% Gujarat duty automatically.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <div class="flow-step-card text-center">
+                            <div class="step-number-badge mx-auto mb-3">3</div>
+                            <h4 class="text-white fw-bold mb-2">Verify Savings & Download Invoice</h4>
+                            <p class="text-secondary small mb-0">
+                                Review your direct monetary savings, inspect generation trends over time, and download
+                                verified, print-ready Torrent-format invoices.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FEATURES GRID -->
+        <section class="section-padding" id="features">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="text-center mb-5">
+                    <span
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                        <i class="bi bi-grid-fill me-1"></i> Capabilities
+                    </span>
+                    <h2 class="display-5 fw-bold text-white mb-2">Engineered for Solar Owners</h2>
+                    <p class="text-secondary mx-auto" style="max-width: 600px;">
+                        Comprehensive tools to maximize clean energy utilization and billing clarity.
+                    </p>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-warning-subtle text-warning border border-warning-subtle">
+                                <i class="bi bi-arrow-left-right"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Net-Metering Auditing</h4>
+                            <p class="text-secondary small mb-0">
+                                Automatically balances grid import against solar export to determine whether you are a
+                                net exporter or net consumer for each billing cycle.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Official Torrent R-LT Engine</h4>
+                            <p class="text-secondary small mb-0">
+                                Pre-programmed with Torrent Power bi-monthly residential slabs (1-100 @ ₹3.20, 101-400 @
+                                ₹3.95, >400 @ ₹5.00), FPPPA, and duties.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-info-subtle text-info border border-info-subtle">
+                                <i class="bi bi-graph-up"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Generation Analytics & Trends</h4>
+                            <p class="text-secondary small mb-0">
+                                Interactive charts display daily generation deltas, monthly averages, and solar plant
+                                capacity utilization percentages.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-primary-subtle text-primary border border-primary-subtle">
+                                <i class="bi bi-currency-rupee"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Surplus Solar Buyback</h4>
+                            <p class="text-secondary small mb-0">
+                                Multiplies surplus exported electricity by the official ₹2.25/unit GERC rate and tracks
+                                excess credits carried forward to future bills.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-success-subtle text-success border border-success-subtle">
+                                <i class="bi bi-tree-fill"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Environmental Impact Tracker</h4>
+                            <p class="text-secondary small mb-0">
+                                Real-time conversion of solar generation into kilograms of CO₂ avoided, equivalent trees
+                                planted, and coal energy conserved.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="glass-card p-4 h-100">
+                            <div class="feature-icon-box bg-danger-subtle text-danger border border-danger-subtle">
+                                <i class="bi bi-file-earmark-pdf-fill"></i>
+                            </div>
+                            <h4 class="text-white fw-bold mb-2">Itemized Invoice Download</h4>
+                            <p class="text-secondary small mb-0">
+                                Generate official-style A-to-J itemized bills that can be downloaded or printed for tax,
+                                warranty, or record-keeping purposes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- GENERIC SAVINGS SIMULATOR (NO PERSONAL DATA) -->
+        <section class="section-padding" id="calculator">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="text-center mb-5">
+                    <span
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                        <i class="bi bi-calculator me-1"></i> Interactive Simulator
+                    </span>
+                    <h2 class="display-5 fw-bold text-white mb-2">Solar Savings & Tariff Simulator</h2>
+                    <p class="text-secondary mx-auto" style="max-width: 600px;">
+                        Adjust the sliders below to estimate typical bi-monthly generation and financial savings under
+                        official Torrent Power residential tariffs.
+                    </p>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-12 col-xl-10">
+                        <div class="glass-card p-4 p-md-5">
+                            <div class="row g-5 align-items-center">
+
+                                <!-- Sliders Column -->
+                                <div class="col-12 col-lg-6">
+                                    <!-- Capacity Slider -->
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label for="capRange" class="fw-bold text-white">
+                                                <i class="bi bi-lightning-charge text-warning me-1"></i> Solar Plant
+                                                Capacity:
+                                            </label>
+                                            <span class="badge bg-warning text-dark fs-6 fw-bold px-3 py-1 rounded-pill"
+                                                id="capDisplay">3.00 kW</span>
+                                        </div>
+                                        <input type="range" class="solar-range-input" id="capRange" min="1.0" max="10.0"
+                                            step="0.5" value="3.0">
+                                        <div class="d-flex justify-content-between text-secondary small mt-1">
+                                            <span>1.0 kW</span>
+                                            <span>5.0 kW</span>
+                                            <span>10.0 kW</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bi-monthly Consumption Slider -->
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label for="unitRange" class="fw-bold text-white">
+                                                <i class="bi bi-plug text-info me-1"></i> Bi-Monthly Home Electricity
+                                                Need:
+                                            </label>
+                                            <span class="badge bg-info text-dark fs-6 fw-bold px-3 py-1 rounded-pill"
+                                                id="unitDisplay">500 Units</span>
+                                        </div>
+                                        <input type="range" class="solar-range-input" id="unitRange" min="100"
+                                            max="1500" step="50" value="500">
+                                        <div class="d-flex justify-content-between text-secondary small mt-1">
+                                            <span>100 Units</span>
+                                            <span>750 Units</span>
+                                            <span>1500 Units</span>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small text-secondary">
+                                        <i class="bi bi-shield-check text-warning me-1"></i>
+                                        <strong>Simulation Rules:</strong> Calculations assume ~4.2 daily solar units
+                                        per kW capacity, Torrent Power R-LT telescopic energy slabs, Base FPPPA
+                                        ₹3.72/unit, and 15% Gujarat Electricity Duty.
+                                    </div>
+                                </div>
+
+                                <!-- Dynamic Results Column -->
+                                <div class="col-12 col-lg-6">
+                                    <div class="p-4 rounded-4 calc-result-box">
+                                        <h4
+                                            class="text-white fw-bold mb-3 d-flex align-items-center justify-content-between">
+                                            <span>Estimated Accounting</span>
+                                            <span
+                                                class="badge bg-success-subtle text-success border border-success-subtle small fw-normal">
+                                                2-Month Cycle
+                                            </span>
+                                        </h4>
+
+                                        <div
+                                            class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                                            <span class="text-secondary">Expected Solar Generation:</span>
+                                            <span class="fw-bold text-warning" id="resGen">~756 Units</span>
+                                        </div>
+
+                                        <div
+                                            class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                                            <span class="text-secondary">Torrent Bill Without Solar:</span>
+                                            <span class="fw-bold text-danger" id="resOldBill">₹ 3,850</span>
+                                        </div>
+
+                                        <div
+                                            class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                                            <span class="text-secondary">Torrent Bill With Solar:</span>
+                                            <span class="fw-bold text-white" id="resNewBill">₹ 0.00</span>
+                                        </div>
+
+                                        <div
+                                            class="d-flex justify-content-between py-2 border-bottom border-secondary border-opacity-25">
+                                            <span class="text-secondary">Surplus Export Credit:</span>
+                                            <span class="fw-bold text-info" id="resSurplus">+ ₹ 576 Credit</span>
+                                        </div>
+
+                                        <!-- Highlight Box -->
+                                        <div class="mt-4 p-3 rounded-3 text-center"
+                                            style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(245, 158, 11, 0.15) 100%); border: 1px solid rgba(16, 185, 129, 0.4);">
+                                            <div class="small text-secondary mb-1">Estimated Direct Savings (Per Cycle):
+                                            </div>
+                                            <div class="display-6 fw-bold emerald-gradient-text brand-font"
+                                                id="resCycleSavings">₹ 3,850</div>
+                                            <div class="mt-2 text-warning fw-semibold small">
+                                                <i class="bi bi-graph-up-arrow me-1"></i> Projected Annual Benefit:
+                                                <span id="resAnnualSavings" class="fw-bold fs-6">₹ 23,100 / year</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ SECTION -->
+        <section class="section-padding" id="faq">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="text-center mb-5">
+                    <span
+                        class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-2 rounded-pill fw-semibold mb-2">
+                        <i class="bi bi-question-circle me-1"></i> FAQ
+                    </span>
+                    <h2 class="display-5 fw-bold text-white mb-2">Frequently Asked Questions</h2>
+                    <p class="text-secondary mx-auto" style="max-width: 600px;">
+                        Everything you need to know about rooftop solar tracking and Torrent Power billing.
+                    </p>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-8">
+                        <div class="accordion accordion-flush" id="faqAccordion">
+
+                            <div class="glass-card mb-3 p-3">
+                                <h2 class="accordion-header" id="faqOne">
+                                    <button
+                                        class="accordion-button collapsed bg-transparent text-white fw-bold shadow-none"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"
+                                        aria-expanded="false" aria-controls="collapseOne">
+                                        Why do I need to log in to access the Dashboard?
+                                    </button>
+                                </h2>
+                                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="faqOne"
+                                    data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-secondary">
+                                        Your energy meter readings, system capacity, and historical electricity bills
+                                        are private and specific to your solar installation. Requiring authentication
+                                        ensures your personal generation data and billing history remain strictly
+                                        confidential.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mb-3 p-3">
+                                <h2 class="accordion-header" id="faqTwo">
+                                    <button
+                                        class="accordion-button collapsed bg-transparent text-white fw-bold shadow-none"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo"
+                                        aria-expanded="false" aria-controls="collapseTwo">
+                                        How does Torrent Power calculate net-metered solar bills?
+                                    </button>
+                                </h2>
+                                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="faqTwo"
+                                    data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-secondary">
+                                        Torrent Power deducts your exported units (EP) from your imported units (IP). If
+                                        you are a net consumer, energy charges and FPPPA apply only to the net units. If
+                                        you are a net exporter, you pay only the basic fixed charge, and your surplus
+                                        units are credited at ₹2.25 per unit towards future bills.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mb-3 p-3">
+                                <h2 class="accordion-header" id="faqThree">
+                                    <button
+                                        class="accordion-button collapsed bg-transparent text-white fw-bold shadow-none"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree"
+                                        aria-expanded="false" aria-controls="collapseThree">
+                                        What does "Direct Solar Savings" mean?
+                                    </button>
+                                </h2>
+                                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="faqThree"
+                                    data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-secondary">
+                                        Direct Solar Savings represents the authentic financial benefit of your solar
+                                        system. It is calculated by taking what your electricity bill would have been
+                                        without solar (based on total household consumption) and subtracting what you
+                                        actually pay now, plus any surplus credits carried forward.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="glass-card mb-3 p-3">
+                                <h2 class="accordion-header" id="faqFour">
+                                    <button
+                                        class="accordion-button collapsed bg-transparent text-white fw-bold shadow-none"
+                                        type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour"
+                                        aria-expanded="false" aria-controls="collapseFour">
+                                        Can I download printable PDF bills?
+                                    </button>
+                                </h2>
+                                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="faqFour"
+                                    data-bs-parent="#faqAccordion">
+                                    <div class="accordion-body text-secondary">
+                                        Yes. Once logged into your dashboard, generating a bill creates an itemized
+                                        A-to-J breakdown matching official Torrent Power statements, with a 1-click
+                                        download button for a clean, printable PDF document.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINAL LOGIN CALL TO ACTION -->
+        <section class="section-padding text-center position-relative overflow-hidden"
+            style="background: linear-gradient(180deg, var(--bg-base) 0%, rgba(245, 158, 11, 0.08) 50%, var(--bg-base) 100%);">
+            <div class="container-fluid position-relative px-3 px-md-4" style="z-index: 2;">
+                <div class="glass-card p-5 mx-auto" style="max-width: 800px; border-color: rgba(245, 158, 11, 0.4);">
+                    <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                        style="width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); box-shadow: 0 0 25px rgba(245, 158, 11, 0.5);">
+                        <i class="bi bi-sun-fill text-dark fs-2"></i>
+                    </div>
+                    <h2 class="display-6 fw-bold text-white mb-3">Ready to Track Your Solar Energy?</h2>
+                    <p class="text-secondary mb-4 fs-5 mx-auto" style="max-width: 580px;">
+                        Sign in to your private dashboard to log meter readings, monitor performance trends, and audit
+                        Torrent Power bills.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3 flex-wrap">
+                        {% if is_auth %}
+                        <a href="{% url 'core:dashboard' %}" class="btn-solar-primary">
+                            <i class="bi bi-speedometer2 me-2"></i> Open Dashboard
+                        </a>
+                        {% else %}
+                        <a href="{% url 'login' %}?next={% url 'core:dashboard' %}" class="btn-solar-primary">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Sign In / Sign Up
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-5 border-top border-secondary border-opacity-25">
+        <div class="container-fluid px-3 px-md-4">
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-md-6 text-center text-md-start">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                        <div class="d-flex align-items-center justify-content-center"
+                            style="width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);">
+                            <i class="bi bi-sun-fill text-dark fs-5"></i>
+                        </div>
+                        <span class="fs-5 fw-bold brand-font text-white">SolarTrack</span>
+                    </div>
+                    <p class="text-secondary small mb-0">
+                        Intelligent Rooftop Solar Generation & Torrent Power Net-Metering Analytics Engine.
+                    </p>
+                </div>
+                <div class="col-12 col-md-6 text-center text-md-end">
+                    <div class="d-flex align-items-center justify-content-center justify-content-md-end gap-3 mb-2">
+                        <a href="#hero" class="text-secondary text-decoration-none small">Home</a>
+                        <a href="#about" class="text-secondary text-decoration-none small">About</a>
+                        <a href="#features" class="text-secondary text-decoration-none small">Features</a>
+                        <a href="#calculator" class="text-secondary text-decoration-none small">Simulator</a>
+                        <a href="#faq" class="text-secondary text-decoration-none small">FAQ</a>
+                        <a href="{% url 'login' %}" class="text-secondary text-decoration-none small">Sign In</a>
+                    </div>
+                    <div class="text-secondary small">
+                        © 2026 SolarTrack. All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5.3 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Dynamic Theme & Simulation Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Auto close mobile navbar collapse when a link is clicked
+            const navCollapse = document.getElementById("navMenu");
+            const navLinks = document.querySelectorAll(".nav-link-solar");
+            navLinks.forEach(link => {
+                link.addEventListener("click", () => {
+                    if (navCollapse && navCollapse.classList.contains("show")) {
+                        const bsCollapse = bootstrap.Collapse.getInstance(navCollapse) || new bootstrap.Collapse(navCollapse);
+                        bsCollapse.hide();
+                    }
+                });
+            });
+
+            // Generic Simulator (No personal data)
+            const capRange = document.getElementById("capRange");
+            const capDisplay = document.getElementById("capDisplay");
+            const unitRange = document.getElementById("unitRange");
+            const unitDisplay = document.getElementById("unitDisplay");
+
+            const resGen = document.getElementById("resGen");
+            const resOldBill = document.getElementById("resOldBill");
+            const resNewBill = document.getElementById("resNewBill");
+            const resSurplus = document.getElementById("resSurplus");
+            const resCycleSavings = document.getElementById("resCycleSavings");
+            const resAnnualSavings = document.getElementById("resAnnualSavings");
+
+            function calcTorrentEnergy(units) {
+                if (units <= 0) return 0;
+                let chg = 0;
+                let rem = units;
+
+                // Slab 1: 0-100 units @ 3.20
+                let u1 = Math.min(rem, 100);
+                chg += u1 * 3.20;
+                rem -= u1;
+
+                // Slab 2: 101-400 units @ 3.95
+                if (rem > 0) {
+                    let u2 = Math.min(rem, 300);
+                    chg += u2 * 3.95;
+                    rem -= u2;
+                }
+
+                // Slab 3: Above 400 @ 5.00
+                if (rem > 0) {
+                    chg += rem * 5.00;
+                }
+                return chg;
+            }
+
+            function calcFullBill(units, fixedChg = 50.0) {
+                if (units <= 0) return fixedChg;
+                const energy = calcTorrentEnergy(units);
+                const baseFpppa = units * 3.72;
+                const sumAbc = energy + fixedChg + baseFpppa;
+                const regFpppa = sumAbc * 0.034;
+                const beforeDuty = sumAbc + regFpppa;
+                const duty = beforeDuty * 0.15;
+                return beforeDuty + duty;
+            }
+
+            function updateCalculator() {
+                const capacity = parseFloat(capRange.value);
+                const needUnits = parseFloat(unitRange.value);
+
+                capDisplay.textContent = capacity.toFixed(2) + " kW";
+                unitDisplay.textContent = Math.round(needUnits) + " Units";
+
+                // Approx 4.2 units/day per kW across 60 days
+                const biMonthlyGen = Math.round(capacity * 4.2 * 60);
+                resGen.textContent = "~" + biMonthlyGen + " Units";
+
+                // Theoretical bill without solar
+                const billWithout = calcFullBill(needUnits, 50.0);
+                resOldBill.textContent = "₹ " + billWithout.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+
+                // Net Units
+                const netUnits = needUnits - biMonthlyGen;
+                let billWith = 0;
+                let surplusVal = 0;
+
+                if (netUnits <= 0) {
+                    billWith = 0;
+                    const surplusUnits = Math.abs(netUnits);
+                    surplusVal = surplusUnits * 2.25;
+                    resNewBill.textContent = "₹ 0.00";
+                    resSurplus.textContent = "+ ₹ " + surplusVal.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + " Credit";
+                } else {
+                    billWith = calcFullBill(netUnits, 50.0);
+                    resNewBill.textContent = "₹ " + billWith.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+                    resSurplus.textContent = "₹ 0.00 (Self-Consumed)";
+                }
+
+                const cycleSavings = Math.max(0, (billWithout - billWith) + surplusVal);
+                const annualSavings = cycleSavings * 6;
+
+                resCycleSavings.textContent = "₹ " + cycleSavings.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+                resAnnualSavings.textContent = "₹ " + annualSavings.toLocaleString('en-IN', { maximumFractionDigits: 0 }) + " / year";
+            }
+
+            capRange.addEventListener("input", updateCalculator);
+            unitRange.addEventListener("input", updateCalculator);
+
+            updateCalculator();
+        });
+    </script>
+</body>
+
+</html>
