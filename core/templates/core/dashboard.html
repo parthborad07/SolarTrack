@@ -631,10 +631,16 @@
                 <span class="badge-system">
                     <i class="bi bi-lightning-charge-fill me-1"></i>{{ capacity_kw }} kWp Capacity
                 </span>
-                {% if is_net_exporter %}
+                {% if net_units != None %}
+                {% if is_cycle_net_exporter %}
                 <span class="badge-net-export">
-                    <i class="bi bi-arrow-up-right-circle-fill me-1"></i>Net Exporter (+{{ net_export }} kWh)
+                    <i class="bi bi-arrow-up-right-circle-fill me-1"></i>Net Units (A &minus; B): {{ net_units }}
                 </span>
+                {% else %}
+                <span class="badge-system text-warning">
+                    <i class="bi bi-arrow-down-left-circle-fill me-1"></i>Net Units (A &minus; B): +{{ net_units }}
+                </span>
+                {% endif %}
                 {% endif %}
             </div>
 
@@ -691,8 +697,7 @@
                         <div class="col-6 col-md-6 col-xl-3">
                             <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
                                 <div class="text-muted small text-truncate">Latest Reading Date</div>
-                                <div class="fw-bold text-white text-truncate">{{ latest_reading.reading_date|date:"d M,
-                                    Y"|default:"No data" }}</div>
+                                <div class="fw-bold text-white text-truncate">{{ latest_reading.reading_date|date:"d M, Y"|default:"No data" }}</div>
                             </div>
                         </div>
 
@@ -875,8 +880,7 @@
                             class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
                             <div class="text-secondary small text-truncate">
                                 {% if capacity_utilization != None %}
-                                <span class="text-emerald fw-semibold">{{ capacity_utilization }}%</span> of {{
-                                capacity_kw }} kW
+                                <span class="text-emerald fw-semibold">{{ capacity_utilization }}%</span> of {{ capacity_kw }} kW
                                 {% else %}
                                 Peak tracking
                                 {% endif %}

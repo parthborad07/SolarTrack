@@ -199,6 +199,7 @@ def compute_torrent_bill(
         "energy_charges": energy_charges,             # A
         "fixed_charges": fixed_charges,               # B
         "base_fpppa": base_fpppa,                     # C
+        "sum_abc": sum_abc,                           # A + B + C
         "fpppa_percentage_charge": fpppa_pct_charge,  # D
         "total_without_duty": total_without_duty,     # E
         "govt_duty": govt_duty,                       # F

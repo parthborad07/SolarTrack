@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from collections import defaultdict
 
+from django.contrib import messages
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, get_object_or_404
@@ -231,12 +232,46 @@ def dashboard(request):
     trees_planted = round(total_kwh * 0.04, 1)
     coal_saved_kg = round(total_kwh * 0.40, 1)
 
-    # Net Grid Export / Import calculation
+    # Net Units (A - B) calculation matching Bill Generator page
+    net_units = None
+    is_net_exporter = False
+    billing_start_reading = None
+
+    if readings and latest_reading:
+        # Priority: End date/reading of last generated bill
+        last_bill = ElectricityBill.objects.filter(user=request.user).order_by("-end_date", "-id").first()
+        if (
+            last_bill
+            and last_bill.end_reading
+            and last_bill.end_reading.reading_date < latest_reading.reading_date
+        ):
+            billing_start_reading = last_bill.end_reading
+        elif len(readings) >= 2:
+            ideal_target_date = latest_reading.reading_date - timedelta(days=60)
+            earlier_readings = [r for r in readings if r.reading_date < latest_reading.reading_date]
+            if earlier_readings:
+                billing_start_reading = min(earlier_readings, key=lambda r: abs((r.reading_date - ideal_target_date).days))
+            else:
+                billing_start_reading = readings[0]
+
+        if billing_start_reading and billing_start_reading.reading_date <= latest_reading.reading_date:
+            cycle_bill = compute_torrent_bill(
+                start_reading=billing_start_reading,
+                end_reading=latest_reading,
+                buyback_rate=float(solar_profile.solar_buyback_rate or 2.25),
+            )
+            net_units = cycle_bill["net_units"]
+            is_cycle_net_exporter = cycle_bill["is_net_exporter"]
+        elif latest_reading.grid_export_kwh is not None and latest_reading.grid_import_kwh is not None:
+            net_units = round(float(latest_reading.grid_import_kwh - latest_reading.grid_export_kwh), 2)
+            is_cycle_net_exporter = net_units <= 0
+
+    # Card 5: Net Energy Balance (IP - EP directly from latest meter reading)
     net_export = None
     is_net_exporter = False
-    if latest_reading and latest_reading.grid_export_kwh is not None and latest_reading.grid_import_kwh is not None:
-        net_export = round(float(latest_reading.grid_export_kwh - latest_reading.grid_import_kwh), 2)
-        is_net_exporter = net_export >= 0
+    if latest_reading and latest_reading.grid_import_kwh is not None and latest_reading.grid_export_kwh is not None:
+        net_export = round(float(latest_reading.grid_import_kwh - latest_reading.grid_export_kwh), 2)
+        is_net_exporter = net_export <= 0
 
     # Period statistics
     valid_daily = [v for v in daily_values if v is not None]
@@ -256,7 +291,9 @@ def dashboard(request):
             "power_kw": power_kw,
             "capacity_utilization": capacity_utilization,
             "net_export": net_export,
+            "net_units": net_units,
             "is_net_exporter": is_net_exporter,
+            "is_cycle_net_exporter": is_cycle_net_exporter,
             "co2_saved_kg": co2_saved_kg,
             "trees_planted": trees_planted,
             "coal_saved_kg": coal_saved_kg,
@@ -323,17 +360,33 @@ def billing_dashboard(request):
     start_id = request.GET.get("start_id") or request.POST.get("start_id")
     end_id = request.GET.get("end_id") or request.POST.get("end_id")
 
-    if start_id and end_id:
+    if start_id:
         try:
             start_reading = EnergyReading.objects.get(id=int(start_id), user=request.user)
+        except (EnergyReading.DoesNotExist, ValueError):
+            start_reading = None
+
+    if end_id:
+        try:
             end_reading = EnergyReading.objects.get(id=int(end_id), user=request.user)
         except (EnergyReading.DoesNotExist, ValueError):
-            pass
+            end_reading = None
 
-    if not start_reading or not end_reading:
-        if len(readings) >= 2:
-            end_reading = readings[-1]
-            # Try to pick a reading roughly 50 to 75 days prior (Torrent 2-month cycle)
+    if not end_reading and readings:
+        end_reading = readings[-1]
+
+    if not start_reading and readings:
+        # Priority for Previous Reading: End reading/date of the last generated bill
+        last_bill = ElectricityBill.objects.filter(user=request.user).order_by("-end_date", "-id").first()
+        if (
+            last_bill
+            and last_bill.end_reading
+            and end_reading
+            and last_bill.end_reading.reading_date < end_reading.reading_date
+        ):
+            start_reading = last_bill.end_reading
+        elif end_reading and len(readings) >= 2:
+            # Fallback: Try to pick a reading roughly 50 to 75 days prior (Torrent 2-month cycle)
             ideal_target_date = end_reading.reading_date - timedelta(days=60)
             earlier_readings = [r for r in readings if r.reading_date < end_reading.reading_date]
             if earlier_readings:
@@ -341,9 +394,8 @@ def billing_dashboard(request):
                 start_reading = closest_prev
             else:
                 start_reading = readings[0]
-        elif len(readings) == 1:
+        else:
             start_reading = readings[0]
-            end_reading = readings[0]
 
     # Rates and charges
     fixed_charge = float(request.GET.get("fixed_charge") or request.POST.get("fixed_charge") or 50.0)
@@ -443,7 +495,9 @@ def bill_invoice(request, bill_id):
 def delete_bill(request, bill_id):
     if request.method == "POST":
         bill = get_object_or_404(ElectricityBill, id=bill_id, user=request.user)
+        bill_no = bill.bill_number
         bill.delete()
+        messages.success(request, f"Bill {bill_no} has been deleted successfully.")
     return redirect("core:billing-dashboard")
 
 
