@@ -21,6 +21,9 @@ def landing_page(request):
     how bi-directional net metering works, and Torrent Power tariff calculations.
     Users must log in to access personal dashboards and readings.
     """
+    if request.user.is_authenticated:
+        return redirect("core:dashboard")
+
     return render(
         request,
         "core/landing.html",
@@ -235,6 +238,7 @@ def dashboard(request):
     # Net Units (A - B) calculation matching Bill Generator page
     net_units = None
     is_net_exporter = False
+    is_cycle_net_exporter = False
     billing_start_reading = None
 
     if readings and latest_reading:
@@ -518,4 +522,4 @@ def page_not_found(request, exception=None):
             "path": getattr(request, "path", "/unknown-url"),
         },
         status=404,
-    )
+    )

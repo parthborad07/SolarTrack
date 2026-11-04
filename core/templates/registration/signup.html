@@ -9,8 +9,8 @@
     <meta name="description" content="Register your rooftop solar plant on SolarTrack to monitor energy and calculate Torrent Power bills.">
 
     <!-- Favicon -->
-    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
-    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}">
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,12 +229,17 @@
                                 </div>
 
                                 <div class="col-12 col-sm-6">
+                                    <label for="id_installation_date" class="form-label">Installation Date</label>
+                                    {{ form.installation_date }}
+                                </div>
+
+                                <div class="col-12 col-sm-6">
                                     <label for="id_city" class="form-label">City / Location</label>
                                     {{ form.city }}
                                 </div>
 
-                                <div class="col-12 col-sm-6">
-                                    <label for="id_consumer_no" class="form-label">Torrent Consumer No</label>
+                                <div class="col-12">
+                                    <label for="id_consumer_no" class="form-label">Torrent Consumer No (Optional)</label>
                                     {{ form.consumer_no }}
                                 </div>
                             </div>

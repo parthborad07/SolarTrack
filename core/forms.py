@@ -191,6 +191,14 @@ class SignUpForm(forms.Form):
             "placeholder": "e.g. 100234567",
         })
     )
+    installation_date = forms.DateField(
+        required=False,
+        label="Installation Date",
+        widget=forms.DateInput(attrs={
+            "type": "date",
+            "class": "form-control",
+        })
+    )
 
     def clean_username(self):
         username = self.cleaned_data.get("username", "").strip()
@@ -226,6 +234,7 @@ class SignUpForm(forms.Form):
 
         system_name = self.cleaned_data.get("system_name") or "Home Rooftop Solar"
         capacity_kw = self.cleaned_data.get("capacity_kw") or 3.69
+        installation_date = self.cleaned_data.get("installation_date")
         city = self.cleaned_data.get("city") or "Ahmedabad"
         consumer_no = self.cleaned_data.get("consumer_no") or ""
 
@@ -233,6 +242,7 @@ class SignUpForm(forms.Form):
             user=user,
             system_name=system_name,
             capacity_kw=capacity_kw,
+            installation_date=installation_date,
             city=city,
             consumer_no=consumer_no,
         )
