@@ -118,7 +118,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
-    BASE_DIR / 'core' / 'static',
+    # App-level static files in 'core/static/' are collected automatically by AppDirectoriesFinder
 ]
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
