@@ -12,6 +12,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+
     <!-- Theme Preference Initialization -->
     <script>
         (function () {
@@ -379,6 +382,15 @@
             }
         });
     </script>
+    <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register(
+            "/static/service-worker.js"
+        );
+    });
+}
+</script>
 </body>
 
 </html>

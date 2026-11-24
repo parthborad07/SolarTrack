@@ -11,6 +11,9 @@
     <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
     <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
 
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,6 +191,15 @@
             </div>
         </div>
     </main>
+    <script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+        navigator.serviceWorker.register(
+            "/static/service-worker.js"
+        );
+    });
+}
+</script>
 </body>
 
 </html>
