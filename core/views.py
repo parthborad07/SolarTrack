@@ -54,6 +54,35 @@ def signup_view(request):
     return render(request, "registration/signup.html", {"form": form})
 
 
+def _calculate_daily_consumption(previous_reading, current_reading):
+    """
+    Calculate home electricity consumption (kWh) between two readings:
+    Home Used = Solar Generated + Grid Import - Grid Export.
+    Returns None if meter registers are missing or contain invalid negative deltas.
+    """
+    if previous_reading is None or current_reading is None:
+        return None
+    if (
+        previous_reading.grid_import_kwh is None
+        or previous_reading.grid_export_kwh is None
+        or current_reading.grid_import_kwh is None
+        or current_reading.grid_export_kwh is None
+    ):
+        return None
+
+    gen_diff = current_reading.generation_kwh - previous_reading.generation_kwh
+    import_diff = current_reading.grid_import_kwh - previous_reading.grid_import_kwh
+    export_diff = current_reading.grid_export_kwh - previous_reading.grid_export_kwh
+
+    if gen_diff < 0 or import_diff < 0 or export_diff < 0:
+        return None
+
+    consumption = gen_diff + import_diff - export_diff
+    if consumption < 0:
+        return None
+    return round(float(consumption), 2)
+
+
 @login_required
 def dashboard(request):
     readings = list(
@@ -93,7 +122,7 @@ def dashboard(request):
 
     chart_labels = []
     daily_values = []
-    cumulative_values = []
+    consumption_values = []
 
     if period == "month":
         # Days from 1 to the end of the selected month
@@ -122,24 +151,27 @@ def dashboard(request):
 
             if current_reading is None:
                 daily_values.append(None)
-                cumulative_values.append(None)
+                consumption_values.append(None)
 
                 # Reset previous reading to avoid inaccurate delta across missing days
                 previous_reading = None
                 continue
 
             current_kwh = current_reading.generation_kwh
-            cumulative_values.append(float(current_kwh))
 
             if previous_reading is None:
                 daily_values.append(None)
+                consumption_values.append(None)
             else:
                 daily_values.append(round(float(
                     current_kwh - previous_reading.generation_kwh
                 ), 2))
+                consumption_values.append(
+                    _calculate_daily_consumption(previous_reading, current_reading)
+                )
 
             previous_reading = current_reading
-        chart_title = f"Daily Solar Generation — {selected_month_name} {selected_year}"
+        chart_title = f"Daily Solar Generation vs Home Consumption — {selected_month_name} {selected_year}"
 
     else:
         chart_labels = [
@@ -150,6 +182,7 @@ def dashboard(request):
         x_axis_title = f"Year: {selected_year}"
 
         monthly_differences = defaultdict(list)
+        monthly_consumption_diffs = defaultdict(list)
         previous_reading = None
 
         for reading in readings:
@@ -171,10 +204,15 @@ def dashboard(request):
                     )
                     monthly_differences[reading_date.month].append(difference)
 
+                    daily_cons = _calculate_daily_consumption(previous_reading, reading)
+                    if daily_cons is not None:
+                        monthly_consumption_diffs[reading_date.month].append(daily_cons)
+
             previous_reading = reading
 
-        # Calculate average daily generation for each month
+        # Calculate average daily generation & home consumption for each month
         daily_values = []
+        consumption_values = []
         for month_number in range(1, 13):
             differences = monthly_differences[month_number]
 
@@ -184,7 +222,14 @@ def dashboard(request):
             else:
                 daily_values.append(None)
 
-        chart_title = f"Average Daily Solar Generation — {selected_year}"
+            cons_diffs = monthly_consumption_diffs[month_number]
+            if cons_diffs:
+                cons_avg = sum(cons_diffs) / len(cons_diffs)
+                consumption_values.append(round(float(cons_avg), 2))
+            else:
+                consumption_values.append(None)
+
+        chart_title = f"Average Daily Solar Generation vs Home Consumption — {selected_year}"
 
     current_year = today.year
 
@@ -283,6 +328,10 @@ def dashboard(request):
     period_avg = round(period_total / len(valid_daily), 2) if valid_daily else 0.0
     period_max = round(max(valid_daily), 1) if valid_daily else 0.0
 
+    valid_consumption = [v for v in consumption_values if v is not None]
+    period_consumption_total = round(sum(valid_consumption), 1) if valid_consumption else 0.0
+    period_consumption_avg = round(period_consumption_total / len(valid_consumption), 2) if valid_consumption else 0.0
+
     return render(
         request,
         "core/dashboard.html",
@@ -307,6 +356,8 @@ def dashboard(request):
             "period_total": period_total,
             "period_avg": period_avg,
             "period_max": period_max,
+            "period_consumption_total": period_consumption_total,
+            "period_consumption_avg": period_consumption_avg,
             "years": years,
             "months": [
                 (1, "January"), (2, "February"), (3, "March"),
@@ -316,7 +367,7 @@ def dashboard(request):
             ],
             "chart_labels": chart_labels,
             "daily_values": daily_values,
-            "cumulative_values": cumulative_values,
+            "consumption_values": consumption_values,
             "chart_title": chart_title,
             "selected_month_name": selected_month_name,
             "x_axis_title": x_axis_title,

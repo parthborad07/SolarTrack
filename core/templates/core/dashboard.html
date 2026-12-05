@@ -1055,7 +1055,7 @@
                             </span>
                         </div>
                         <p class="text-secondary small mb-0 mt-1 d-none d-md-block">
-                            Select a month to inspect daily solar generation or view monthly output across the year.
+                            Select a month to compare daily solar generation against your home electricity consumption, or view monthly averages across the year.
                         </p>
                     </div>
 
@@ -1114,6 +1114,24 @@
                         <div>
                             <span class="text-secondary small">Highest Single Day:</span>
                             <strong class="text-info ms-1">{{ period_max }} kWh</strong>
+                        </div>
+                    </div>
+
+                    <div class="vr bg-secondary opacity-25 d-none d-md-block"></div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-3 icon-rose"
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
+                            <i class="bi bi-house-fill"></i>
+                        </div>
+                        <div>
+                            {% if period == "month" %}
+                            <span class="text-secondary small">Home Used:</span>
+                            <strong class="ms-1" style="color: #EA580C;">{{ period_consumption_total }} kWh</strong>
+                            {% else %}
+                            <span class="text-secondary small">Avg Home Used:</span>
+                            <strong class="ms-1" style="color: #EA580C;">{{ period_consumption_avg }} kWh/day</strong>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -1258,7 +1276,7 @@
     <!-- Chart Data Scripts -->
     {{ chart_labels|json_script:"chart-labels" }}
     {{ daily_values|json_script:"daily-values" }}
-    {{ cumulative_values|json_script:"cumulative-values" }}
+    {{ consumption_values|json_script:"consumption-values" }}
     {{ x_axis_title|json_script:"x-axis-title" }}
     {{ period|json_script:"period-type" }}
     {{ selected_month_name|json_script:"selected-month-name" }}
@@ -1270,7 +1288,7 @@
         document.addEventListener("DOMContentLoaded", function () {
             const labels = JSON.parse(document.getElementById("chart-labels").textContent);
             const dailyValues = JSON.parse(document.getElementById("daily-values").textContent);
-            const cumulativeValues = JSON.parse(document.getElementById("cumulative-values").textContent);
+            const consumptionValues = JSON.parse(document.getElementById("consumption-values").textContent);
             const xAxisTitle = document.getElementById("x-axis-title") ? JSON.parse(document.getElementById("x-axis-title").textContent) : "Date";
             const periodType = document.getElementById("period-type") ? JSON.parse(document.getElementById("period-type").textContent) : "month";
             const monthName = document.getElementById("selected-month-name") ? JSON.parse(document.getElementById("selected-month-name").textContent) : "";
@@ -1288,10 +1306,10 @@
 
             const emeraldBorder = "#059669";
 
-            // Gradient for Cumulative Line (Vivid Solar Gold / Amber)
-            const goldGradient = ctx.createLinearGradient(0, 0, 0, 360);
-            goldGradient.addColorStop(0, "rgba(245, 158, 11, 0.32)");
-            goldGradient.addColorStop(1, "rgba(245, 158, 11, 0.01)");
+            // Gradient for Home Electricity Consumption Line (Vivid Warm Orange)
+            const consumptionGradient = ctx.createLinearGradient(0, 0, 0, 360);
+            consumptionGradient.addColorStop(0, "rgba(234, 88, 12, 0.22)");
+            consumptionGradient.addColorStop(1, "rgba(234, 88, 12, 0.01)");
 
             const solarChart = new Chart(canvas, {
                 data: {
@@ -1299,7 +1317,7 @@
                     datasets: [
                         {
                             type: "bar",
-                            label: "Daily Generation (kWh)",
+                            label: "Solar Generated (kWh)",
                             data: dailyValues,
                             backgroundColor: emeraldGradient,
                             borderColor: emeraldBorder,
@@ -1313,22 +1331,22 @@
                         },
                         {
                             type: "line",
-                            label: "Cumulative Total (kWh)",
-                            data: cumulativeValues,
-                            borderColor: "#D97706",
-                            backgroundColor: goldGradient,
+                            label: "Home Electricity Used (kWh)",
+                            data: consumptionValues,
+                            borderColor: "#EA580C",
+                            backgroundColor: consumptionGradient,
                             borderWidth: 2.5,
                             fill: true,
-                            pointBackgroundColor: "#D97706",
+                            pointBackgroundColor: "#EA580C",
                             pointBorderColor: "#FFFFFF",
                             pointBorderWidth: 1.5,
-                            pointRadius: 2.5,
+                            pointRadius: 3,
                             pointHoverRadius: 6,
-                            pointHoverBackgroundColor: "#F59E0B",
+                            pointHoverBackgroundColor: "#F97316",
                             pointHoverBorderColor: "#FFFFFF",
                             tension: 0.25,
                             spanGaps: false,
-                            yAxisID: "y1",
+                            yAxisID: "y",
                             order: 1,
                         },
                     ],
@@ -1424,25 +1442,7 @@
                                 drawBorder: false,
                             },
                             ticks: {
-                                color: "#059669",
-                                font: {
-                                    family: "'Outfit', sans-serif",
-                                    size: 12,
-                                    weight: 700,
-                                },
-                            },
-                            title: {
-                                display: false,
-                            },
-                        },
-                        y1: {
-                            beginAtZero: false,
-                            position: "right",
-                            grid: {
-                                drawOnChartArea: false,
-                            },
-                            ticks: {
-                                color: "#D97706",
+                                color: "#334155",
                                 font: {
                                     family: "'Outfit', sans-serif",
                                     size: 12,
