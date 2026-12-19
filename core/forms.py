@@ -23,10 +23,13 @@ class EnergyReadingForm(forms.ModelForm):
             "torrent_ip_md_kw": "Torrent — IP MD (kW)",
         }
         widgets = {
-            "reading_date": forms.DateInput(attrs={
-                "type": "date",
-                "class": "form-control",
-            }),
+            "reading_date": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                },
+            ),
             "generation_kwh": forms.NumberInput(attrs={
                 "step": "0.01",
                 "min": "0",

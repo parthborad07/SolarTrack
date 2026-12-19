@@ -8,6 +8,7 @@ urlpatterns = [
     path("dashboard/", views.dashboard, name="dashboard"),
     path("signup/", views.signup_view, name="signup"),
     path("readings/add/", views.add_reading, name="reading-add"),
+    path("readings/<int:reading_id>/edit/", views.edit_reading, name="reading-edit"),
     path("profile/", views.profile, name="profile"),
     path("billing/", views.billing_dashboard, name="billing-dashboard"),
     path("billing/<int:bill_id>/", views.bill_invoice, name="bill-invoice"),

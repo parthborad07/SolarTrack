@@ -1,7 +1,6 @@
 import uuid
 from calendar import monthrange
 from datetime import date, timedelta
-from decimal import Decimal
 from collections import defaultdict
 
 from django.contrib import messages
@@ -83,6 +82,41 @@ def _calculate_daily_consumption(previous_reading, current_reading):
     return round(float(consumption), 2)
 
 
+def _build_daily_energy_maps(unique_readings):
+    """
+    Build per-date generation, home-consumption, and estimated-flag maps from date-sorted readings.
+    When days are skipped between readings (days_diff > 1), distribute the interval difference
+    evenly across all days in that gap and mark every day in the gap as estimated.
+    """
+    daily_gen_map = {}
+    daily_cons_map = {}
+    daily_estimated_map = {}
+
+    for idx in range(1, len(unique_readings)):
+        prev_r = unique_readings[idx - 1]
+        curr_r = unique_readings[idx]
+        days_diff = (curr_r.reading_date - prev_r.reading_date).days
+        if days_diff <= 0:
+            continue
+
+        gen_diff = curr_r.generation_kwh - prev_r.generation_kwh
+        per_day_gen = round(float(gen_diff) / days_diff, 2) if gen_diff >= 0 else None
+
+        total_cons = _calculate_daily_consumption(prev_r, curr_r)
+        per_day_cons = round(total_cons / days_diff, 2) if total_cons is not None else None
+        is_gap_averaged = days_diff > 1
+
+        for offset in range(1, days_diff + 1):
+            day_date = prev_r.reading_date + timedelta(days=offset)
+            if per_day_gen is not None:
+                daily_gen_map[day_date] = per_day_gen
+                daily_estimated_map[day_date] = is_gap_averaged
+            if per_day_cons is not None:
+                daily_cons_map[day_date] = per_day_cons
+
+    return daily_gen_map, daily_cons_map, daily_estimated_map
+
+
 @login_required
 def dashboard(request):
     readings = list(
@@ -115,14 +149,18 @@ def dashboard(request):
         except (TypeError, ValueError):
             selected_month = today.month
 
-    # Map readings by date. If multiple readings on the same date, use the latest one.
+    # Map readings by date (keeping latest reading per date) and distribute any skipped-day gaps
     reading_by_date = {}
     for reading in readings:
         reading_by_date[reading.reading_date] = reading
+    unique_readings = list(reading_by_date.values())
+    daily_gen_map, daily_cons_map, daily_estimated_map = _build_daily_energy_maps(unique_readings)
 
     chart_labels = []
     daily_values = []
+    estimated_values = []
     consumption_values = []
+    is_estimated_flags = []
 
     if period == "month":
         # Days from 1 to the end of the selected month
@@ -136,42 +174,33 @@ def dashboard(request):
         selected_month_name = month_start.strftime("%B")
         x_axis_title = f"Month: {selected_month_name} {selected_year}"
 
-        # Find the latest reading prior to the start of the selected month
-        previous_reading = next(
-            (
-                reading for reading in reversed(readings)
-                if reading.reading_date < month_start
-            ),
-            None,
-        )
-
         for current_date in dates_to_show:
             chart_labels.append(current_date.strftime("%d"))
-            current_reading = reading_by_date.get(current_date)
+            gen_val = daily_gen_map.get(current_date)
+            cons_val = daily_cons_map.get(current_date)
+            is_estimated = daily_estimated_map.get(current_date, False)
 
-            if current_reading is None:
-                daily_values.append(None)
-                consumption_values.append(None)
-
-                # Reset previous reading to avoid inaccurate delta across missing days
-                previous_reading = None
-                continue
-
-            current_kwh = current_reading.generation_kwh
-
-            if previous_reading is None:
-                daily_values.append(None)
-                consumption_values.append(None)
+            if gen_val is not None:
+                if not is_estimated:
+                    daily_values.append(gen_val)
+                    estimated_values.append(None)
+                    is_estimated_flags.append(False)
+                else:
+                    daily_values.append(None)
+                    estimated_values.append(gen_val)
+                    is_estimated_flags.append(True)
             else:
-                daily_values.append(round(float(
-                    current_kwh - previous_reading.generation_kwh
-                ), 2))
-                consumption_values.append(
-                    _calculate_daily_consumption(previous_reading, current_reading)
-                )
+                daily_values.append(None)
+                estimated_values.append(None)
+                is_estimated_flags.append(False)
 
-            previous_reading = current_reading
+            consumption_values.append(cons_val)
+
         chart_title = f"Daily Solar Generation vs Home Consumption — {selected_month_name} {selected_year}"
+        stat_daily_values = [
+            val for val in (daily_gen_map.get(d) for d in dates_to_show) if val is not None
+        ]
+        stat_consumption_values = [v for v in consumption_values if v is not None]
 
     else:
         chart_labels = [
@@ -183,53 +212,55 @@ def dashboard(request):
 
         monthly_differences = defaultdict(list)
         monthly_consumption_diffs = defaultdict(list)
-        previous_reading = None
+        logged_months = {
+            r.reading_date.month
+            for r in unique_readings
+            if r.reading_date.year == selected_year
+        }
 
-        for reading in readings:
-            reading_date = reading.reading_date
+        for day_date, val in daily_gen_map.items():
+            if day_date.year == selected_year:
+                monthly_differences[day_date.month].append(val)
 
-            if reading_date.year > selected_year:
-                break
+        for day_date, val in daily_cons_map.items():
+            if day_date.year == selected_year:
+                monthly_consumption_diffs[day_date.month].append(val)
 
-            if previous_reading is not None:
-                # Only calculate differences for consecutive days
-                consecutive_days = (
-                    reading_date - previous_reading.reading_date
-                ).days == 1
-
-                if reading_date.year == selected_year and consecutive_days:
-                    difference = (
-                        reading.generation_kwh
-                        - previous_reading.generation_kwh
-                    )
-                    monthly_differences[reading_date.month].append(difference)
-
-                    daily_cons = _calculate_daily_consumption(previous_reading, reading)
-                    if daily_cons is not None:
-                        monthly_consumption_diffs[reading_date.month].append(daily_cons)
-
-            previous_reading = reading
-
-        # Calculate average daily generation & home consumption for each month
+        # Calculate monthly total generation & total home consumption (kWh) for each month
         daily_values = []
+        estimated_values = []
         consumption_values = []
+        is_estimated_flags = []
         for month_number in range(1, 13):
             differences = monthly_differences[month_number]
-
             if differences:
-                average = sum(differences) / len(differences)
-                daily_values.append(round(float(average), 2))
+                month_total_gen = round(sum(differences), 2)
+                if month_number in logged_months:
+                    daily_values.append(month_total_gen)
+                    estimated_values.append(None)
+                    is_estimated_flags.append(False)
+                else:
+                    daily_values.append(None)
+                    estimated_values.append(month_total_gen)
+                    is_estimated_flags.append(True)
             else:
                 daily_values.append(None)
+                estimated_values.append(None)
+                is_estimated_flags.append(False)
 
             cons_diffs = monthly_consumption_diffs[month_number]
             if cons_diffs:
-                cons_avg = sum(cons_diffs) / len(cons_diffs)
-                consumption_values.append(round(float(cons_avg), 2))
+                consumption_values.append(round(sum(cons_diffs), 2))
             else:
                 consumption_values.append(None)
 
-        chart_title = f"Average Daily Solar Generation vs Home Consumption — {selected_year}"
+        chart_title = f"Monthly Solar Generation vs Home Consumption — {selected_year}"
+        stat_daily_values = [
+            val for day_date, val in daily_gen_map.items() if day_date.year == selected_year
+        ]
+        stat_consumption_values = [
+            val for day_date, val in daily_cons_map.items() if day_date.year == selected_year
+        ]
 
     current_year = today.year
 
@@ -262,23 +293,16 @@ def dashboard(request):
         readings_with_delta.append({
             "reading": r,
             "delta": delta,
-            "days_diff": (r.reading_date - prev_r.reading_date).days if prev_r else None,
         })
         prev_r = r
 
-    recent_readings = list(reversed(readings_with_delta[-8:]))
+    recent_readings = list(reversed(readings_with_delta))
     latest_delta = readings_with_delta[-1]["delta"] if readings_with_delta else None
 
     # System capacity and live load utilization
     capacity_kw = float(solar_profile.capacity_kw) if (solar_profile and solar_profile.capacity_kw) else 3.69
     power_kw = float(latest_reading.solar_power_kw) if (latest_reading and latest_reading.solar_power_kw is not None) else None
     capacity_utilization = round((power_kw / capacity_kw) * 100, 1) if (power_kw is not None and capacity_kw) else None
-
-    # Eco Impact metrics
-    total_kwh = float(latest_reading.generation_kwh) if latest_reading else 0.0
-    co2_saved_kg = round(total_kwh * 0.82, 1)
-    trees_planted = round(total_kwh * 0.04, 1)
-    coal_saved_kg = round(total_kwh * 0.40, 1)
 
     # Net Units (A - B) calculation matching Bill Generator page
     net_units = None
@@ -322,15 +346,12 @@ def dashboard(request):
         net_export = round(float(latest_reading.grid_import_kwh - latest_reading.grid_export_kwh), 2)
         is_net_exporter = net_export <= 0
 
-    # Period statistics
-    valid_daily = [v for v in daily_values if v is not None]
-    period_total = round(sum(valid_daily), 1) if valid_daily else 0.0
-    period_avg = round(period_total / len(valid_daily), 2) if valid_daily else 0.0
-    period_max = round(max(valid_daily), 1) if valid_daily else 0.0
+    # Period statistics (using all recorded intervals, including across skipped days)
+    period_total = round(sum(stat_daily_values), 1) if stat_daily_values else 0.0
+    period_avg = round(period_total / len(stat_daily_values), 2) if stat_daily_values else 0.0
+    period_max = round(max(stat_daily_values), 1) if stat_daily_values else 0.0
 
-    valid_consumption = [v for v in consumption_values if v is not None]
-    period_consumption_total = round(sum(valid_consumption), 1) if valid_consumption else 0.0
-    period_consumption_avg = round(period_consumption_total / len(valid_consumption), 2) if valid_consumption else 0.0
+    period_consumption_total = round(sum(stat_consumption_values), 1) if stat_consumption_values else 0.0
 
     return render(
         request,
@@ -341,15 +362,11 @@ def dashboard(request):
             "recent_readings": recent_readings,
             "solar_profile": solar_profile,
             "capacity_kw": capacity_kw,
-            "power_kw": power_kw,
             "capacity_utilization": capacity_utilization,
             "net_export": net_export,
             "net_units": net_units,
             "is_net_exporter": is_net_exporter,
             "is_cycle_net_exporter": is_cycle_net_exporter,
-            "co2_saved_kg": co2_saved_kg,
-            "trees_planted": trees_planted,
-            "coal_saved_kg": coal_saved_kg,
             "period": period,
             "selected_year": selected_year,
             "selected_month": selected_month,
@@ -357,8 +374,7 @@ def dashboard(request):
             "period_avg": period_avg,
             "period_max": period_max,
             "period_consumption_total": period_consumption_total,
-            "period_consumption_avg": period_consumption_avg,
-            "years": years,
+            "years_asc": sorted(years),
             "months": [
                 (1, "January"), (2, "February"), (3, "March"),
                 (4, "April"), (5, "May"), (6, "June"),
@@ -367,7 +383,9 @@ def dashboard(request):
             ],
             "chart_labels": chart_labels,
             "daily_values": daily_values,
+            "estimated_values": estimated_values,
             "consumption_values": consumption_values,
+            "is_estimated_flags": is_estimated_flags,
             "chart_title": chart_title,
             "selected_month_name": selected_month_name,
             "x_axis_title": x_axis_title,
@@ -387,7 +405,26 @@ def add_reading(request):
     else:
         form = EnergyReadingForm()
 
-    return render(request, "core/reading_form.html", {"form": form})
+    return render(request, "core/reading_form.html", {"form": form, "is_edit": False})
+
+
+@login_required
+def edit_reading(request, reading_id):
+    reading = get_object_or_404(EnergyReading, id=reading_id, user=request.user)
+
+    if request.method == "POST":
+        form = EnergyReadingForm(request.POST, instance=reading)
+        if form.is_valid():
+            form.save()
+            return redirect("core:dashboard")
+    else:
+        form = EnergyReadingForm(instance=reading)
+
+    return render(
+        request,
+        "core/reading_form.html",
+        {"form": form, "is_edit": True, "reading": reading},
+    )
 
 @login_required
 def profile(request):

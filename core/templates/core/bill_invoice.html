@@ -4,7 +4,7 @@
 <head>
     {% load static %}
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=960">
     <title>Bill {{ bill.bill_number }} · Torrent Power Solar Invoice</title>
 
     <!-- Favicon -->
@@ -180,11 +180,22 @@
         }
 
         /* Print Optimization */
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+
         @media print {
             body {
                 background: #FFFFFF !important;
                 color: #000000 !important;
                 padding: 0 !important;
+            }
+
+            .invoice-page-container {
+                min-width: 100% !important;
+                max-width: 100% !important;
+                width: 100% !important;
             }
 
             .no-print {
@@ -237,13 +248,52 @@
             }
         }
 
-        /* High-Definition Direct PDF Export Styling */
+        /* Keep Desktop Invoice Proportions on Every Screen */
+        .invoice-page-container {
+            min-width: 900px;
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .invoice-body {
+            padding: 28px 34px;
+        }
+
+        .consumer-info-grid {
+            background: #F8FAFC;
+            border: 1px solid #CBD5E1;
+        }
+
+        .slab-badge {
+            background: #F1F5F9;
+            color: #1E293B;
+            border: 1px solid #CBD5E1;
+            font-weight: 500;
+        }
+
+        /* High-Definition Direct PDF Export Styling (A4 Fixed Format) */
         .exporting-pdf {
+            width: 794px !important;
+            max-width: 794px !important;
             background-color: #FFFFFF !important;
             color: #0F172A !important;
-            border: 1px solid #CBD5E1 !important;
+            border: 1.5px solid #CBD5E1 !important;
             box-shadow: none !important;
-            border-radius: 8px !important;
+            border-radius: 10px !important;
+        }
+
+        .exporting-pdf .invoice-body {
+            padding: 16px 22px !important;
+        }
+
+        .exporting-pdf .consumer-info-grid {
+            padding: 12px 14px !important;
+            margin-bottom: 14px !important;
+        }
+
+        .exporting-pdf .table-responsive {
+            overflow: visible !important;
+            margin-bottom: 14px !important;
         }
 
         .exporting-pdf .text-white {
@@ -257,19 +307,31 @@
 
         .exporting-pdf .table-invoice th,
         .exporting-pdf .table-invoice td {
-            border-color: #E2E8F0 !important;
-            color: #1E293B !important;
-            background-color: transparent !important;
+            border-color: #CBD5E1 !important;
+            color: #0F172A !important;
+            padding: 6px 10px !important;
+            font-size: 0.82rem !important;
         }
 
         .exporting-pdf .table-invoice th {
-            background-color: #F8FAFC !important;
-            color: #475569 !important;
+            background-color: #F1F5F9 !important;
+            color: #334155 !important;
+            font-size: 0.72rem !important;
+        }
+
+        .exporting-pdf .table-invoice .small {
+            font-size: 0.72rem !important;
+        }
+
+        .exporting-pdf tr {
+            break-inside: avoid !important;
+            page-break-inside: avoid !important;
         }
 
         .exporting-pdf .torrent-header-band {
             background: linear-gradient(135deg, #0284C7 0%, #0369A1 100%) !important;
             color: #FFFFFF !important;
+            padding: 16px 22px !important;
             border-radius: 8px 8px 0 0 !important;
         }
 
@@ -295,8 +357,8 @@
 
 <body>
     <!-- Top Action Toolbar (Hidden in Print) -->
-    <div class="container py-4 no-print">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="container invoice-page-container py-4 no-print">
+        <div class="d-flex justify-content-between align-items-center gap-3">
             <div class="d-flex align-items-center gap-2">
                 <a href="{% url 'core:billing-dashboard' %}" class="btn btn-solar-glass">
                     <i class="bi bi-arrow-left"></i>
@@ -318,13 +380,13 @@
     </div>
 
     <!-- Official Invoice Document -->
-    <main class="container pb-5">
+    <main class="container invoice-page-container pb-5">
         <div class="row justify-content-center">
-            <div class="col-12 col-xl-10">
+            <div class="col-12">
                 <div class="invoice-card overflow-hidden" id="invoiceCard">
                     <!-- Torrent Power Official Header -->
                     <div class="torrent-header-band">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <div class="d-flex justify-content-between align-items-center gap-3">
                             <div>
                                 <div class="d-flex align-items-center gap-2">
                                     <span class="fs-3 fw-bold tracking-tight">TORRENT POWER LIMITED</span>
@@ -332,7 +394,7 @@
                                 <div class="small opacity-75">SOLAR ROOFTOP NET-METERING ELECTRICITY BILL (R-LT
                                     RESIDENTIAL)</div>
                             </div>
-                            <div class="text-end">
+                            <div class="text-end flex-shrink-0">
                                 <div class="badge px-3 py-2 fw-bold fs-6" style="background-color: #FFFFFF !important; color: #0369A1 !important; border-radius: 10px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);">
                                     {% if bill.billing_days <= 35 %}MONTHLY BILL{% else %}BI-MONTHLY BILL{% endif %}
                                 </div>
@@ -341,34 +403,33 @@
                         </div>
                     </div>
 
-                    <div class="p-4 p-md-5">
+                    <div class="invoice-body">
                         <!-- Consumer & System Info Grid -->
-                        <div class="row g-3 mb-4 p-3 rounded-4"
-                            style="background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.05);">
-                            <div class="col-6 col-md-4">
+                        <div class="row g-3 mb-4 p-3 rounded-4 consumer-info-grid">
+                            <div class="col-4">
                                 <span class="text-secondary small">Service / Consumer No.</span>
                                 <div class="fw-bold text-white fs-6">{{ solar_profile.consumer_no|default:"012345678" }}
                                 </div>
                             </div>
-                            <div class="col-6 col-md-4">
+                            <div class="col-4">
                                 <span class="text-secondary small">Contracted Solar Capacity</span>
                                 <div class="fw-bold text-warning fs-6">{{ solar_profile.capacity_kw|default:"3.69" }}
                                     kWp</div>
                             </div>
-                            <div class="col-6 col-md-4">
+                            <div class="col-4">
                                 <span class="text-secondary small">Tariff Category</span>
                                 <div class="fw-bold text-info fs-6">R-LT (Residential)</div>
                             </div>
 
-                            <div class="col-6 col-md-4 pt-2">
+                            <div class="col-4 pt-2">
                                 <span class="text-secondary small">Bill Number</span>
                                 <div class="fw-bold text-white">{{ bill.bill_number }}</div>
                             </div>
-                            <div class="col-6 col-md-4 pt-2">
+                            <div class="col-4 pt-2">
                                 <span class="text-secondary small">Bill Issue Date</span>
                                 <div class="fw-bold text-white">{{ bill.created_at|date:"d M Y" }}</div>
                             </div>
-                            <div class="col-12 col-md-4 pt-2">
+                            <div class="col-4 pt-2">
                                 <span class="text-secondary small">Billing Period</span>
                                 <div class="fw-bold text-white">
                                     {{ bill.start_date|date:"d M Y" }} &nbsp;to&nbsp; {{ bill.end_date|date:"d M Y" }}
@@ -412,7 +473,7 @@
                                         <td class="text-end">{{ bill.export_end }}</td>
                                         <td class="text-end fw-bold text-info">{{ bill.export_units }} kWh</td>
                                     </tr>
-                                    <tr style="background: rgba(255, 255, 255, 0.02);">
+                                    <tr style="background: #F8FAFC;">
                                         <td>
                                             <div class="fw-bold text-white">NET BILLED ENERGY UNITS (A &minus; B)</div>
                                             <div class="text-muted small">Net units calculation for billing</div>
@@ -466,8 +527,7 @@
                                             {% if bill_data.slab_breakdown %}
                                             <div class="mt-2 d-flex flex-wrap gap-2">
                                                 {% for s in bill_data.slab_breakdown %}
-                                                <span
-                                                    class="badge bg-secondary bg-opacity-25 border border-secondary border-opacity-25 text-light fw-normal py-1 px-2">
+                                                <span class="badge slab-badge py-1 px-2">
                                                     {{ s.slab }}: <strong>{{ s.units }}u</strong> &times; ₹{{ s.rate }}
                                                     = <strong>₹{{ s.amount }}</strong>
                                                 </span>
@@ -500,7 +560,7 @@
                                         <td class="text-end fw-bold text-white">Rs {{ bill.fpppa_percentage_charge }}
                                         </td>
                                     </tr>
-                                    <tr style="background: rgba(255, 255, 255, 0.02);">
+                                    <tr style="background: #F8FAFC;">
                                         <td class="fw-bold text-secondary">
                                             E. Total Amount without Govt Duty (A + B + C + D)
                                         </td>
@@ -514,7 +574,7 @@
                                         </td>
                                         <td class="text-end fw-bold text-white">Rs {{ bill.govt_duty }}</td>
                                     </tr>
-                                    <tr style="background: rgba(255, 255, 255, 0.02);">
+                                    <tr style="background: #F8FAFC;">
                                         <td class="fw-bold text-white">
                                             G. Total Bill Amount including Govt Duty (E + F)
                                         </td>
@@ -594,21 +654,30 @@
     </main>
 
     <script>
-        // Direct Download as PDF without print dialog
+        // Direct Download as A4 PDF (consistent desktop PDF format on both mobile and desktop)
         async function downloadBillPDF() {
             const btn = document.getElementById("downloadPdfBtn");
             const originalHtml = btn.innerHTML;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Downloading PDF...';
             btn.disabled = true;
 
-            const element = document.getElementById("invoiceCard");
-            element.classList.add("exporting-pdf");
+            const sourceCard = document.getElementById("invoiceCard");
+            const pdfWrapper = document.createElement("div");
+            pdfWrapper.style.position = "fixed";
+            pdfWrapper.style.left = "-99999px";
+            pdfWrapper.style.top = "0";
+            pdfWrapper.style.width = "794px";
+            pdfWrapper.style.background = "#FFFFFF";
+            pdfWrapper.style.zIndex = "-1";
 
-            // Scroll to top for crisp rendering
-            window.scrollTo(0, 0);
+            const clone = sourceCard.cloneNode(true);
+            clone.removeAttribute("id");
+            clone.classList.add("exporting-pdf");
+            pdfWrapper.appendChild(clone);
+            document.body.appendChild(pdfWrapper);
 
             const opt = {
-                margin: [6, 6, 6, 6],
+                margin: [5, 5, 5, 5],
                 filename: 'Torrent_Power_Bill_{{ bill.bill_number }}.pdf',
                 image: { type: 'jpeg', quality: 0.98 },
                 html2canvas: {
@@ -616,19 +685,22 @@
                     useCORS: true,
                     logging: false,
                     backgroundColor: '#FFFFFF',
+                    width: 794,
+                    windowWidth: 1024,
                     scrollY: 0,
                     scrollX: 0
                 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
             };
 
             try {
-                await html2pdf().set(opt).from(element).save();
+                await html2pdf().set(opt).from(clone).save();
             } catch (err) {
                 console.error("Direct PDF download failed:", err);
                 alert("PDF Download failed. Please try again.");
             } finally {
-                element.classList.remove("exporting-pdf");
+                pdfWrapper.remove();
                 btn.innerHTML = originalHtml;
                 btn.disabled = false;
             }

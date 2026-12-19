@@ -40,28 +40,8 @@
     <style>
         :root {
             --bg-base: #F8FAFC;
-            --bg-surface: #FFFFFF;
-            --bg-card: #FFFFFF;
-            --bg-card-hover: #FFFFFF;
-            --border-glow: #E2E8F0;
-            --border-hover: #FCD34D;
-
-            --solar-amber: #D97706;
-            --solar-amber-light: #F59E0B;
-            --solar-amber-glow: rgba(245, 158, 11, 0.2);
-
             --solar-emerald: #059669;
-            --solar-emerald-glow: rgba(16, 185, 129, 0.2);
-
-            --solar-cyan: #0284C7;
-            --solar-cyan-glow: rgba(6, 182, 212, 0.2);
-
-            --solar-rose: #E11D48;
-            --solar-purple: #7C3AED;
-
             --text-primary: #0F172A;
-            --text-secondary: #334155;
-            --text-muted: #64748B;
         }
 
         body {
@@ -447,7 +427,6 @@
         }
 
         /* Footer must always remain at the bottom */
-        footer,
         .dashboard-footer {
             order: 99 !important;
         }
@@ -515,16 +494,19 @@
             }
         }
 
-        /* Responsive History Table */
+        /* Responsive & Vertically Scrollable History Table */
         .solar-table-wrap {
             width: 100%;
+            max-height: 480px;
             overflow-x: auto;
+            overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             padding-bottom: 8px;
         }
 
         /* Slim Modern Scrollbar for Table */
         .solar-table-wrap::-webkit-scrollbar {
+            width: 6px;
             height: 6px;
         }
 
@@ -560,7 +542,11 @@
             border: none;
             padding: 10px 14px;
             white-space: nowrap;
-            background: transparent;
+            background: #FFFFFF;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
         }
 
         .solar-table tbody tr {
@@ -596,10 +582,75 @@
             border-bottom-right-radius: 12px;
         }
 
-        /* Helper tooltip */
-        .lang-helper {
-            font-size: 0.85rem;
-            color: #64748B;
+        /* Annual View Horizontal Year Scroll Bar */
+        .year-scroll-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .year-scroll-strip {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: scroll;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 6px;
+            flex: 1;
+            max-width: 520px;
+            margin: 0 auto;
+            scrollbar-width: thin;
+            scrollbar-color: #CBD5E1 #F1F5F9;
+        }
+
+        .year-scroll-strip::-webkit-scrollbar {
+            height: 7px;
+        }
+
+        .year-scroll-strip::-webkit-scrollbar-track {
+            background: #E2E8F0;
+            border-radius: 999px;
+        }
+
+        .year-scroll-strip::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 999px;
+        }
+
+        .year-scroll-strip::-webkit-scrollbar-thumb:hover {
+            background: #D97706;
+        }
+
+        .year-pill {
+            flex: 0 0 auto;
+            min-width: 92px;
+            text-align: center;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            text-decoration: none;
+            color: #334155;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            transition: all 0.2s ease;
+        }
+
+        .year-pill:hover {
+            border-color: #F59E0B;
+            color: #0F172A;
+            background: #FFFBEB;
+        }
+
+        .year-pill.active {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF;
+            border-color: transparent;
+            box-shadow: 0 3px 10px rgba(217, 119, 6, 0.3);
         }
     </style>
 </head>
@@ -617,7 +668,7 @@
                 </div>
                 <div>
                     <div class="d-flex align-items-center gap-2">
-                        <span class="fs-4 fw-bold brand-font text-white letter-spacing-tight">SolarTrack</span>
+                        <span class="fs-4 fw-bold brand-font text-white">SolarTrack</span>
                         <span class="badge-solar-status">
                             <span class="pulse-beacon"></span> Tracker Active
                         </span>
@@ -695,16 +746,16 @@
                         <strong class="text-warning">+25% to +35% more energy</strong> than conventional fixed panels.
                     </p>
 
-                    <!-- Real-time Tracker Stats Bar: 4 Subdivs (2 per line on mobile = 4 in 2 lines) -->
-                    <div class="row g-2 pt-2 tracker-stats-row">
-                        <div class="col-6 col-md-6 col-xl-3">
+                    <!-- Real-time Tracker Stats Bar -->
+                    <div class="row g-2 pt-2">
+                        <div class="col-6 col-md-6 col-xl-4">
                             <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
                                 <div class="text-muted small text-truncate">Latest Reading Date</div>
                                 <div class="fw-bold text-white text-truncate">{{ latest_reading.reading_date|date:"d M, Y"|default:"No data" }}</div>
                             </div>
                         </div>
 
-                        <div class="col-6 col-md-6 col-xl-3">
+                        <div class="col-6 col-md-6 col-xl-4">
                             <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
                                 <div class="text-muted small text-truncate">Real-Time Power</div>
                                 <div class="fw-bold text-success text-truncate">
@@ -717,7 +768,7 @@
                             </div>
                         </div>
 
-                        <div class="col-6 col-md-6 col-xl-3">
+                        <div class="col-6 col-md-6 col-xl-4">
                             <div class="p-2 px-3 rounded-3 tracker-stat-box h-100">
                                 <div class="text-muted small text-truncate">System Load Factor</div>
                                 <div class="fw-bold text-info text-truncate">
@@ -734,8 +785,7 @@
 
                 <!-- Right Visual: Solar Tracker Sun Arc Visualizer -->
                 <div class="col-12 col-lg-5 text-center">
-                    <div class="p-3 rounded-4 tracker-svg-card"
-                        style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.05);">
+                    <div class="p-3 rounded-4 tracker-svg-card">
                         <div class="d-flex justify-content-between text-muted small px-2 mb-1">
                             <span><i class="bi bi-sunrise text-warning"></i> East (06:00)</span>
                             <span class="text-warning fw-semibold"><i class="bi bi-sun"></i> Zenith Sun Arc</span>
@@ -876,7 +926,7 @@
                             class="d-flex align-items-center justify-content-between pt-2 border-top border-secondary border-opacity-10">
                             <div class="text-secondary small text-truncate">
                                 {% if capacity_utilization != None %}
-                                <span class="text-emerald fw-semibold">{{ capacity_utilization }}%</span> of {{ capacity_kw }} kW
+                                <span class="text-success fw-semibold">{{ capacity_utilization }}%</span> of {{ capacity_kw }} kW
                                 {% else %}
                                 Peak tracking
                                 {% endif %}
@@ -1003,7 +1053,7 @@
                                     class="text-secondary small text-uppercase fw-semibold tracking-wider card-label-text">
                                     Torrent Max Demand
                                 </span>
-                                <div class="metric-value mt-1 text-purple" style="color: #7E22CE !important;">
+                                <div class="metric-value mt-1" style="color: #7E22CE !important;">
                                     {% if latest_reading.torrent_ip_md_kw != None %}
                                     {{ latest_reading.torrent_ip_md_kw }} <span
                                         class="fs-5 text-secondary fw-normal">kW</span>
@@ -1048,19 +1098,20 @@
                 <div class="d-flex justify-content-between align-items-center gap-2 mb-3 mb-md-4">
                     <div>
                         <div class="d-flex align-items-center gap-2">
-                            <h2 class="h5 h4-md fw-bold text-white mb-0">{{ chart_title }}</h2>
+                            <h2 class="h5 fw-bold text-white mb-0">{{ chart_title }}</h2>
                             <span
-                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-0-5 small" style="font-size: 0.72rem;">
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 small" style="font-size: 0.72rem;">
                                 {% if period == "year" %}Annual{% else %}Monthly{% endif %}
                             </span>
                         </div>
                         <p class="text-secondary small mb-0 mt-1 d-none d-md-block">
-                            Select a month to compare daily solar generation against your home electricity consumption, or view monthly averages across the year.
+                            Select a month to compare daily solar generation against your home electricity consumption, or view monthly total units across the year.
                         </p>
                     </div>
 
                     <!-- Month Selector Form with Auto-Anchor (Compact on Mobile) -->
                     <form method="get" action="#solar-chart-section" class="d-flex align-items-center flex-shrink-0" id="filterForm">
+                        <input type="hidden" name="year" value="{{ selected_year }}">
                         <div>
                             <select name="month" id="monthSelect" class="form-select form-select-dark"
                                 onchange="document.getElementById('filterForm').submit()">
@@ -1078,8 +1129,7 @@
                 </div>
 
                 <!-- Period Summary Statistics Pills -->
-                <div class="d-flex flex-wrap gap-3 mb-4 p-3 rounded-4 stat-pills-bar"
-                    style="background: #F8FAFC; border: 1px solid #E2E8F0;">
+                <div class="d-flex flex-wrap gap-3 mb-4 p-3 rounded-4 stat-pills-bar">
                     <div class="d-flex align-items-center gap-2">
                         <div class="p-2 rounded-3 icon-amber"
                             style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">
@@ -1099,7 +1149,7 @@
                             <i class="bi bi-graph-up-arrow"></i>
                         </div>
                         <div>
-                            <span class="text-secondary small">Monthly Average:</span>
+                            <span class="text-secondary small">{% if period == "year" %}Daily Average:{% else %}Monthly Average:{% endif %}</span>
                             <strong class="text-success ms-1">{{ period_avg }} kWh/day</strong>
                         </div>
                     </div>
@@ -1125,13 +1175,8 @@
                             <i class="bi bi-house-fill"></i>
                         </div>
                         <div>
-                            {% if period == "month" %}
                             <span class="text-secondary small">Home Used:</span>
                             <strong class="ms-1" style="color: #EA580C;">{{ period_consumption_total }} kWh</strong>
-                            {% else %}
-                            <span class="text-secondary small">Avg Home Used:</span>
-                            <strong class="ms-1" style="color: #EA580C;">{{ period_consumption_avg }} kWh/day</strong>
-                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -1140,6 +1185,35 @@
                 <div class="solar-chart-box">
                     <canvas id="solarChart" aria-label="Solar generation chart" role="img"></canvas>
                 </div>
+
+                {% if period == "year" %}
+                <!-- Year Scroll Bar (Visible when All Months is selected) -->
+                <div class="mt-3 pt-3 border-top border-secondary border-opacity-10">
+                    <div class="year-scroll-box">
+                        <span class="small fw-bold text-secondary flex-shrink-0">
+                            <i class="bi bi-calendar3 text-warning me-1"></i> Year:
+                        </span>
+                        <button type="button" class="btn btn-sm btn-solar-glass py-1 px-2 flex-shrink-0"
+                            onclick="document.getElementById('yearScrollStrip').scrollBy({ left: -120, behavior: 'smooth' })"
+                            aria-label="Scroll years left">
+                            <i class="bi bi-chevron-left"></i>
+                        </button>
+                        <div class="year-scroll-strip" id="yearScrollStrip">
+                            {% for yr in years_asc %}
+                            <a href="?month=all&year={{ yr }}#solar-chart-section"
+                                class="year-pill {% if yr == selected_year %}active{% endif %}">
+                                {{ yr }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn btn-sm btn-solar-glass py-1 px-2 flex-shrink-0"
+                            onclick="document.getElementById('yearScrollStrip').scrollBy({ left: 120, behavior: 'smooth' })"
+                            aria-label="Scroll years right">
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
             </div>
         </section>
 
@@ -1151,8 +1225,13 @@
             <div class="glass-card p-4">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                     <div>
-                        <h3 class="h5 fw-bold text-white mb-0">Recent Meter Readings Log</h3>
-                        <span class="text-secondary small">Latest recorded entries and daily solar yield</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <h3 class="h5 fw-bold text-white mb-0">All Meter Readings Log</h3>
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 px-2 py-1 small">
+                                {{ recent_readings|length }} Total
+                            </span>
+                        </div>
+                        <span class="text-secondary small">Scroll to view all recorded entries and daily solar yield</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span
@@ -1177,6 +1256,7 @@
                                 <th>Grid Export</th>
                                 <th>Grid Import</th>
                                 <th>Net Surplus</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1234,6 +1314,14 @@
                                     <span class="text-muted">—</span>
                                     {% endif %}
                                 </td>
+                                <td class="text-end">
+                                    <a href="{% url 'core:reading-edit' item.reading.id %}"
+                                        class="btn btn-sm btn-solar-glass py-1 px-2 d-inline-flex align-items-center gap-1"
+                                        title="Edit reading for {{ item.reading.reading_date|date:'d M Y' }}">
+                                        <i class="bi bi-pencil-square text-warning"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -1276,7 +1364,9 @@
     <!-- Chart Data Scripts -->
     {{ chart_labels|json_script:"chart-labels" }}
     {{ daily_values|json_script:"daily-values" }}
+    {{ estimated_values|json_script:"estimated-values" }}
     {{ consumption_values|json_script:"consumption-values" }}
+    {{ is_estimated_flags|json_script:"is-estimated-flags" }}
     {{ x_axis_title|json_script:"x-axis-title" }}
     {{ period|json_script:"period-type" }}
     {{ selected_month_name|json_script:"selected-month-name" }}
@@ -1288,7 +1378,9 @@
         document.addEventListener("DOMContentLoaded", function () {
             const labels = JSON.parse(document.getElementById("chart-labels").textContent);
             const dailyValues = JSON.parse(document.getElementById("daily-values").textContent);
+            const estimatedValues = JSON.parse(document.getElementById("estimated-values").textContent);
             const consumptionValues = JSON.parse(document.getElementById("consumption-values").textContent);
+            const isEstimatedFlags = JSON.parse(document.getElementById("is-estimated-flags").textContent);
             const xAxisTitle = document.getElementById("x-axis-title") ? JSON.parse(document.getElementById("x-axis-title").textContent) : "Date";
             const periodType = document.getElementById("period-type") ? JSON.parse(document.getElementById("period-type").textContent) : "month";
             const monthName = document.getElementById("selected-month-name") ? JSON.parse(document.getElementById("selected-month-name").textContent) : "";
@@ -1299,12 +1391,19 @@
 
             const ctx = canvas.getContext("2d");
 
-            // Gradient for Daily Generation Bars (Vivid Emerald Green)
+            // Gradient for Logged Daily Generation Bars (Vivid Emerald Green)
             const emeraldGradient = ctx.createLinearGradient(0, 0, 0, 360);
             emeraldGradient.addColorStop(0, "rgba(16, 185, 129, 0.95)");
             emeraldGradient.addColorStop(1, "rgba(5, 150, 105, 0.30)");
 
             const emeraldBorder = "#059669";
+
+            // Gradient for Estimated / Missed-Day Bars (Vivid Purple / Violet)
+            const estimatedGradient = ctx.createLinearGradient(0, 0, 0, 360);
+            estimatedGradient.addColorStop(0, "rgba(139, 92, 246, 0.85)");
+            estimatedGradient.addColorStop(1, "rgba(124, 58, 237, 0.25)");
+
+            const estimatedBorder = "#7C3AED";
 
             // Gradient for Home Electricity Consumption Line (Vivid Warm Orange)
             const consumptionGradient = ctx.createLinearGradient(0, 0, 0, 360);
@@ -1325,6 +1424,22 @@
                             borderRadius: 8,
                             borderSkipped: false,
                             yAxisID: "y",
+                            stack: "solar",
+                            order: 2,
+                            barPercentage: 0.65,
+                            categoryPercentage: 0.8,
+                        },
+                        {
+                            type: "bar",
+                            label: "Estimated (Not Entered)",
+                            data: estimatedValues,
+                            backgroundColor: estimatedGradient,
+                            borderColor: estimatedBorder,
+                            borderWidth: 1.5,
+                            borderRadius: 8,
+                            borderSkipped: false,
+                            yAxisID: "y",
+                            stack: "solar",
                             order: 2,
                             barPercentage: 0.65,
                             categoryPercentage: 0.8,
@@ -1337,10 +1452,11 @@
                             backgroundColor: consumptionGradient,
                             borderWidth: 2.5,
                             fill: true,
-                            pointBackgroundColor: "#EA580C",
-                            pointBorderColor: "#FFFFFF",
-                            pointBorderWidth: 1.5,
-                            pointRadius: 3,
+                            pointBackgroundColor: (context) =>
+                                isEstimatedFlags[context.dataIndex] ? "#FFFFFF" : "#EA580C",
+                            pointBorderColor: "#EA580C",
+                            pointBorderWidth: 2,
+                            pointRadius: 3.5,
                             pointHoverRadius: 6,
                             pointHoverBackgroundColor: "#F97316",
                             pointHoverBorderColor: "#FFFFFF",
@@ -1394,18 +1510,36 @@
                                     return "Month: " + item.label + " " + yearValue;
                                 },
                                 label: function (context) {
-                                    let label = context.dataset.label || "";
-                                    let val = context.parsed.y;
-                                    if (val !== null && val !== undefined) {
-                                        return ` ${label}: ${val.toFixed(2)} kWh`;
+                                    const idx = context.dataIndex;
+                                    const label = context.dataset.label || "";
+                                    const val = context.parsed.y;
+                                    const isEst = isEstimatedFlags[idx];
+
+                                    if (context.dataset.type === "bar") {
+                                        if (val === null || val === undefined) {
+                                            return null;
+                                        }
+                                        return isEst
+                                            ? ` ${label}: ${val.toFixed(2)} kWh (Avg)`
+                                            : ` ${label}: ${val.toFixed(2)} kWh`;
                                     }
-                                    return ` ${label}: No Reading`;
+
+                                    if (val !== null && val !== undefined) {
+                                        return isEst
+                                            ? ` ${label}: ${val.toFixed(2)} kWh (Avg)`
+                                            : ` ${label}: ${val.toFixed(2)} kWh`;
+                                    }
+                                    if (dailyValues[idx] === null && estimatedValues[idx] === null) {
+                                        return " No Reading Logged";
+                                    }
+                                    return null;
                                 }
                             }
                         },
                     },
                     scales: {
                         x: {
+                            stacked: true,
                             grid: {
                                 color: "rgba(0, 0, 0, 0.05)",
                                 drawBorder: false,
@@ -1457,13 +1591,19 @@
                 },
             });
 
-            // Automatically position directly at the chart section if month was selected
+            // Automatically position directly at the chart section if month or year was selected
             const urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has("month") || window.location.hash === "#solar-chart-section") {
+            if (urlParams.has("month") || urlParams.has("year") || window.location.hash === "#solar-chart-section") {
                 const chartElement = document.getElementById("solar-chart-section");
                 if (chartElement) {
                     chartElement.scrollIntoView({ behavior: "smooth", block: "start" });
                 }
+            }
+
+            // Center active year inside horizontal year scrollbar when All Months is selected
+            const activeYearPill = document.querySelector("#yearScrollStrip .year-pill.active");
+            if (activeYearPill) {
+                activeYearPill.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
             }
         });
     </script>

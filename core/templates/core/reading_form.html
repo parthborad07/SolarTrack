@@ -5,7 +5,7 @@
     {% load static %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Reading · SolarTrack</title>
+    <title>{% if is_edit %}Edit Reading{% else %}Add Reading{% endif %} · SolarTrack</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,8 +213,12 @@
                             <i class="bi bi-speedometer2"></i>
                         </div>
                         <div>
-                            <span class="text-warning small text-uppercase fw-semibold tracking-wider">Meter Entry</span>
-                            <h1 class="h3 fw-bold text-white mb-0">Add Meter Reading</h1>
+                            <span class="text-warning small text-uppercase fw-semibold tracking-wider">
+                                {% if is_edit %}Edit Entry{% else %}Meter Entry{% endif %}
+                            </span>
+                            <h1 class="h3 fw-bold text-white mb-0">
+                                {% if is_edit %}Update Meter Reading{% else %}Add Meter Reading{% endif %}
+                            </h1>
                         </div>
                     </div>
 
@@ -317,7 +321,8 @@
 
                         <div class="d-flex gap-2 mt-4">
                             <button class="btn btn-solar-primary w-100" type="submit">
-                                <i class="bi bi-check-circle-fill me-2"></i> Save Reading
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                {% if is_edit %}Update Reading{% else %}Save Reading{% endif %}
                             </button>
                         </div>
                     </form>
