@@ -346,15 +346,29 @@
                                 <label class="form-label text-secondary small fw-semibold">
                                     Fixed Charge (Rs)
                                 </label>
-                                <input type="number" step="0.01" name="fixed_charge" class="form-control"
+                                <input type="number" step="0.01" min="0" name="fixed_charge" class="form-control"
                                     value="{{ fixed_charge }}" onchange="document.getElementById('calcForm').submit()">
                             </div>
                             <div class="col-6">
                                 <label class="form-label text-secondary small fw-semibold">
                                     Previous Dues (Rs)
                                 </label>
-                                <input type="number" step="0.01" name="prev_dues" class="form-control"
+                                <input type="number" step="0.01" min="0" name="prev_dues" class="form-control"
                                     value="{{ prev_dues }}" onchange="document.getElementById('calcForm').submit()">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-secondary small fw-semibold">
+                                    Base FPPPA (Rs/unit)
+                                </label>
+                                <input type="number" step="0.01" min="0" name="base_fpppa_rate" class="form-control"
+                                    value="{{ base_fpppa_rate }}" onchange="document.getElementById('calcForm').submit()">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-secondary small fw-semibold">
+                                    FPPPA Charge (%)
+                                </label>
+                                <input type="number" step="0.01" min="0" name="fpppa_percentage_rate" class="form-control"
+                                    value="{{ fpppa_percentage_rate }}" onchange="document.getElementById('calcForm').submit()">
                             </div>
                         </div>
                     </form>
@@ -367,6 +381,8 @@
                         <input type="hidden" name="end_id" value="{{ end_reading.id }}">
                         <input type="hidden" name="fixed_charge" value="{{ fixed_charge }}">
                         <input type="hidden" name="prev_dues" value="{{ prev_dues }}">
+                        <input type="hidden" name="base_fpppa_rate" value="{{ base_fpppa_rate }}">
+                        <input type="hidden" name="fpppa_percentage_rate" value="{{ fpppa_percentage_rate }}">
                         <input type="hidden" name="save_bill" value="1">
                         <button type="submit"
                             class="btn btn-solar-primary w-100 d-flex align-items-center justify-content-center gap-2">
@@ -607,14 +623,14 @@
                                     <td>
                                         <div class="fw-semibold text-white">C. Base FPPPA (Fuel Surcharge)</div>
                                         <div class="text-muted small">{{ bill_data.billed_units }} billed units &times;
-                                            Rs 3.72 / unit</div>
+                                            Rs {{ bill_data.base_fpppa_rate|floatformat:2 }} / unit</div>
                                     </td>
                                     <td class="text-end fw-bold text-white">Rs {{ bill_data.base_fpppa }}</td>
                                 </tr>
                                 <tr>
                                     <td>
-                                        <div class="fw-semibold text-white">D. FPPPA Regulatory Charge (3.40%)</div>
-                                        <div class="text-muted small">3.40% on (A + B + C = Rs {{ bill_data.sum_abc }})</div>
+                                        <div class="fw-semibold text-white">D. FPPPA Regulatory Charge ({{ bill_data.fpppa_percentage_rate|floatformat:2 }}%)</div>
+                                        <div class="text-muted small">{{ bill_data.fpppa_percentage_rate|floatformat:2 }}% on (A + B + C = Rs {{ bill_data.sum_abc }})</div>
                                     </td>
                                     <td class="text-end fw-bold text-white">Rs {{ bill_data.fpppa_percentage_charge }}
                                     </td>

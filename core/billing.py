@@ -60,16 +60,22 @@ def calculate_residential_energy_charges(units, billing_days=60):
     return round(charges, 2), breakdown
 
 
-def calculate_bill_without_solar(total_units, billing_days=60, fixed_charge=50.0):
+def calculate_bill_without_solar(
+    total_units,
+    billing_days=60,
+    fixed_charge=50.0,
+    base_fpppa_rate=3.72,
+    fpppa_percentage_rate=8.0,
+):
     """
     Calculates the exact Torrent Power electricity bill if the consumer did not have a solar rooftop system.
     """
     total_units = max(0.0, float(total_units))
     energy_chg, _ = calculate_residential_energy_charges(total_units, billing_days)
     fixed_chg = round(float(fixed_charge), 2)
-    base_fpppa = round(total_units * 3.72, 2)
+    base_fpppa = round(total_units * float(base_fpppa_rate), 2)
     sum_abc = round(energy_chg + fixed_chg + base_fpppa, 2)
-    fpppa_pct = round(sum_abc * 0.034, 2)
+    fpppa_pct = round(sum_abc * (float(fpppa_percentage_rate) / 100.0), 2)
     total_without_duty = round(sum_abc + fpppa_pct, 2)
     govt_duty = round(total_without_duty * 0.15, 2)
     return round(total_without_duty + govt_duty, 2)
@@ -81,6 +87,8 @@ def compute_torrent_bill(
     fixed_charge=50.0,
     buyback_rate=2.25,
     previous_dues=0.0,
+    base_fpppa_rate=3.72,
+    fpppa_percentage_rate=8.0,
 ):
     """
     Computes Torrent Power Solar Net-Metering Bill based on exact official guidelines:
@@ -90,7 +98,7 @@ def compute_torrent_bill(
     - Energy Charges (A) based on telescopic slabs (Rs 3.20, 3.95, 5.00)
     - Fixed Charge (B)
     - Base FPPPA @ Rs 3.72/unit (C)
-    - FPPPA Regulatory Charge 3.40% of (A + B + C) (D)
+    - FPPPA Regulatory Charge 8.00% of (A + B + C) (D)
     - Total without Govt Duty (E) = A + B + C + D
     - 15% Govt Duty (F) = 15% of E
     - Total with Duty (G) = E + F
@@ -116,6 +124,8 @@ def compute_torrent_bill(
     fixed_charges = round(float(fixed_charge), 2)
     prev_dues = round(float(previous_dues), 2)
     buyback = float(buyback_rate)
+    base_fpppa_rate_val = round(max(0.0, float(base_fpppa_rate)), 2)
+    fpppa_pct_rate_val = round(max(0.0, float(fpppa_percentage_rate)), 2)
 
     slab_breakdown = []
 
@@ -132,13 +142,13 @@ def compute_torrent_bill(
         surplus_units = 0.0
         solar_credit = 0.0
         energy_charges, slab_breakdown = calculate_residential_energy_charges(billed_units, billing_days)
-        base_fpppa = round(billed_units * 3.72, 2)
+        base_fpppa = round(billed_units * base_fpppa_rate_val, 2)
 
     # A + B + C
     sum_abc = round(energy_charges + fixed_charges + base_fpppa, 2)
 
-    # D = 3.40% of (A + B + C)
-    fpppa_pct_charge = round(sum_abc * 0.034, 2)
+    # D = FPPPA Regulatory Charge (% of A + B + C)
+    fpppa_pct_charge = round(sum_abc * (fpppa_pct_rate_val / 100.0), 2)
 
     # E = Total without Govt Duty
     total_without_duty = round(sum_abc + fpppa_pct_charge, 2)
@@ -169,7 +179,13 @@ def compute_torrent_bill(
     total_home_consumption = round(import_units + self_consumed_solar, 2)
 
     # 2. What would the bill be WITHOUT solar?
-    bill_without_solar = calculate_bill_without_solar(total_home_consumption, billing_days, fixed_charges)
+    bill_without_solar = calculate_bill_without_solar(
+        total_home_consumption,
+        billing_days,
+        fixed_charges,
+        base_fpppa_rate=base_fpppa_rate_val,
+        fpppa_percentage_rate=fpppa_pct_rate_val,
+    )
 
     # 3. Direct Savings = (What you would have paid without solar) - (What you actually pay now) + (Excess Credit carried forward)
     # This reflects the true, authentic monetary benefit of the solar installation
@@ -198,8 +214,10 @@ def compute_torrent_bill(
         # A to J breakdown
         "energy_charges": energy_charges,             # A
         "fixed_charges": fixed_charges,               # B
+        "base_fpppa_rate": base_fpppa_rate_val,
         "base_fpppa": base_fpppa,                     # C
         "sum_abc": sum_abc,                           # A + B + C
+        "fpppa_percentage_rate": fpppa_pct_rate_val,
         "fpppa_percentage_charge": fpppa_pct_charge,  # D
         "total_without_duty": total_without_duty,     # E
         "govt_duty": govt_duty,                       # F

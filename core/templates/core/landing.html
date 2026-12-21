@@ -1452,7 +1452,7 @@
                 const energy = calcTorrentEnergy(units);
                 const baseFpppa = units * 3.72;
                 const sumAbc = energy + fixedChg + baseFpppa;
-                const regFpppa = sumAbc * 0.034;
+                const regFpppa = sumAbc * 0.08;
                 const beforeDuty = sumAbc + regFpppa;
                 const duty = beforeDuty * 0.15;
                 return beforeDuty + duty;

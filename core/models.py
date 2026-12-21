@@ -105,8 +105,10 @@ class ElectricityBill(models.Model):
     # Torrent Power Exact Breakdown Fields (A to J)
     energy_charges = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)          # A
     fixed_charges = models.DecimalField(max_digits=10, decimal_places=2, default=50.0)           # B
-    base_fpppa = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)               # C (@ Rs 3.72/unit)
-    fpppa_percentage_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)  # D (3.40% of A+B+C)
+    base_fpppa_rate = models.DecimalField(max_digits=6, decimal_places=2, default=3.72)
+    base_fpppa = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)               # C
+    fpppa_percentage_rate = models.DecimalField(max_digits=6, decimal_places=2, default=8.00)
+    fpppa_percentage_charge = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)  # D
     total_without_duty = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)       # E (A+B+C+D)
     govt_duty = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)                # F (15% of E)
     total_with_duty = models.DecimalField(max_digits=10, decimal_places=2, default=0.0)          # G (E+F)

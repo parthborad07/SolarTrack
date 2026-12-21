@@ -441,6 +441,19 @@ def profile(request):
     return render(request, "core/profile.html", {"form": form, "plant": solar_profile})
 
 
+def _parse_float_param(request, key, default):
+    """Read a non-negative float query/form parameter, preserving 0 values and falling back cleanly."""
+    raw = request.GET.get(key)
+    if raw is None or raw == "":
+        raw = request.POST.get(key)
+    if raw is None or raw == "":
+        return default
+    try:
+        return max(0.0, float(raw))
+    except (TypeError, ValueError):
+        return default
+
+
 @login_required
 def billing_dashboard(request):
     solar_profile, _ = SolarProfile.objects.get_or_create(user=request.user)
@@ -490,8 +503,10 @@ def billing_dashboard(request):
             start_reading = readings[0]
 
     # Rates and charges
-    fixed_charge = float(request.GET.get("fixed_charge") or request.POST.get("fixed_charge") or 50.0)
-    prev_dues = float(request.GET.get("prev_dues") or request.POST.get("prev_dues") or 0.0)
+    fixed_charge = _parse_float_param(request, "fixed_charge", 50.0)
+    prev_dues = _parse_float_param(request, "prev_dues", 0.0)
+    base_fpppa_rate = _parse_float_param(request, "base_fpppa_rate", 3.72)
+    fpppa_percentage_rate = _parse_float_param(request, "fpppa_percentage_rate", 8.0)
     buyback_rate = float(solar_profile.solar_buyback_rate or 2.25)
 
     bill_data = None
@@ -502,6 +517,8 @@ def billing_dashboard(request):
             fixed_charge=fixed_charge,
             buyback_rate=buyback_rate,
             previous_dues=prev_dues,
+            base_fpppa_rate=base_fpppa_rate,
+            fpppa_percentage_rate=fpppa_percentage_rate,
         )
 
     # Save Bill on POST
@@ -529,7 +546,9 @@ def billing_dashboard(request):
             surplus_units=bill_data["surplus_units"],
             energy_charges=bill_data["energy_charges"],
             fixed_charges=bill_data["fixed_charges"],
+            base_fpppa_rate=bill_data["base_fpppa_rate"],
             base_fpppa=bill_data["base_fpppa"],
+            fpppa_percentage_rate=bill_data["fpppa_percentage_rate"],
             fpppa_percentage_charge=bill_data["fpppa_percentage_charge"],
             total_without_duty=bill_data["total_without_duty"],
             govt_duty=bill_data["govt_duty"],
@@ -553,6 +572,8 @@ def billing_dashboard(request):
             "end_reading": end_reading,
             "fixed_charge": fixed_charge,
             "prev_dues": prev_dues,
+            "base_fpppa_rate": base_fpppa_rate,
+            "fpppa_percentage_rate": fpppa_percentage_rate,
             "bill_data": bill_data,
             "past_bills": past_bills,
         },
@@ -570,6 +591,8 @@ def bill_invoice(request, bill_id):
         fixed_charge=float(bill.fixed_charges),
         buyback_rate=float(solar_profile.solar_buyback_rate or 2.25),
         previous_dues=float(bill.previous_dues),
+        base_fpppa_rate=float(bill.base_fpppa_rate),
+        fpppa_percentage_rate=float(bill.fpppa_percentage_rate),
     )
 
     return render(

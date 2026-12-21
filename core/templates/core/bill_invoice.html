@@ -548,14 +548,14 @@
                                     <tr>
                                         <td>
                                             <div class="fw-semibold text-white">C. Base FPPPA (Fuel Surcharge)</div>
-                                            <div class="text-muted small">Billed Net Units &times; Rs 3.72 / unit</div>
+                                            <div class="text-muted small">Billed Net Units &times; Rs {{ bill.base_fpppa_rate }} / unit</div>
                                         </td>
                                         <td class="text-end fw-bold text-white">Rs {{ bill.base_fpppa }}</td>
                                     </tr>
                                     <tr>
                                         <td>
-                                            <div class="fw-semibold text-white">D. FPPPA Regulatory Charge (3.40%)</div>
-                                            <div class="text-muted small">3.40% applied on sum of (A + B + C)</div>
+                                            <div class="fw-semibold text-white">D. FPPPA Regulatory Charge ({{ bill.fpppa_percentage_rate }}%)</div>
+                                            <div class="text-muted small">{{ bill.fpppa_percentage_rate }}% applied on sum of (A + B + C)</div>
                                         </td>
                                         <td class="text-end fw-bold text-white">Rs {{ bill.fpppa_percentage_charge }}
                                         </td>
