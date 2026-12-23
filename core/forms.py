@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.models import User
-from .models import EnergyReading, SolarProfile
+from .models import EnergyReading, SolarProfile, RentEntry
 
 
 class EnergyReadingForm(forms.ModelForm):
@@ -251,3 +251,50 @@ class SignUpForm(forms.Form):
         )
 
         return user
+
+
+class RentEntryForm(forms.ModelForm):
+    class Meta:
+        model = RentEntry
+        fields = [
+            "rent_month",
+            "rent_year",
+            "receive_date",
+            "rent_amount",
+            "unit_from_to",
+            "units",
+            "unit_price",
+            "total_amount",
+            "paid_from",
+            "paid_to",
+            "payment_mode",
+            "notes",
+        ]
+        labels = {
+            "rent_month": "Rent Month",
+            "rent_year": "Year",
+            "receive_date": "Receive Date",
+            "rent_amount": "Rent Amount (Rs)",
+            "unit_from_to": "Unit Range (From - To)",
+            "units": "Units Used",
+            "unit_price": "Unit Price (Rs)",
+            "total_amount": "Total Amount (Rs)",
+            "paid_from": "From (Tenant)",
+            "paid_to": "To (Receiver)",
+            "payment_mode": "Payment Mode",
+            "notes": "Notes / Settlement Details",
+        }
+        widgets = {
+            "rent_month": forms.Select(attrs={"class": "form-select"}),
+            "rent_year": forms.NumberInput(attrs={"class": "form-control", "min": "2020", "max": "2100"}),
+            "receive_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "class": "form-control"}),
+            "rent_amount": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0", "placeholder": "e.g. 6100"}),
+            "unit_from_to": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. 300-500"}),
+            "units": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0", "placeholder": "e.g. 200"}),
+            "unit_price": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0", "placeholder": "e.g. 8"}),
+            "total_amount": forms.NumberInput(attrs={"class": "form-control", "step": "0.01", "min": "0", "placeholder": "Auto or custom total"}),
+            "paid_from": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. divyesh bhai"}),
+            "paid_to": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. parth"}),
+            "payment_mode": forms.Select(attrs={"class": "form-select"}),
+            "notes": forms.TextInput(attrs={"class": "form-control", "placeholder": "e.g. 4800 ghee + 1300 shing = 6100"}),
+        }

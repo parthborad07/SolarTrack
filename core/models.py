@@ -124,3 +124,70 @@ class ElectricityBill(models.Model):
 
     def __str__(self):
         return f"Bill {self.bill_number} ({self.start_date} to {self.end_date}) - Rs {self.final_bill_amount}"
+
+
+class RentEntry(models.Model):
+    MONTH_CHOICES = [
+        (1, "January (1)"),
+        (2, "February (2)"),
+        (3, "March (3)"),
+        (4, "April (4)"),
+        (5, "May (5)"),
+        (6, "June (6)"),
+        (7, "July (7)"),
+        (8, "August (8)"),
+        (9, "September (9)"),
+        (10, "October (10)"),
+        (11, "November (11)"),
+        (12, "December (12)"),
+    ]
+    PAYMENT_MODES = [
+        ("online", "Online"),
+        ("offline", "Offline"),
+        ("adjustment", "Adjustment / Goods"),
+    ]
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="rent_entries",
+    )
+    rent_month = models.PositiveSmallIntegerField(choices=MONTH_CHOICES)
+    rent_year = models.PositiveIntegerField(default=2026)
+    receive_date = models.DateField(null=True, blank=True)
+    rent_amount = models.DecimalField(max_digits=10, decimal_places=2)
+
+    unit_from_to = models.CharField(max_length=50, blank=True)
+    units = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    unit_price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    paid_from = models.CharField(max_length=100, blank=True)
+    paid_to = models.CharField(max_length=100, blank=True)
+    payment_mode = models.CharField(max_length=30, choices=PAYMENT_MODES, default="online")
+    notes = models.CharField(max_length=255, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-rent_year", "-rent_month", "-id"]
+
+    @property
+    def month_short_name(self):
+        names = [
+            "", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+            "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        ]
+        if 1 <= self.rent_month <= 12:
+            return names[self.rent_month]
+        return str(self.rent_month)
+
+    @property
+    def electricity_charge(self):
+        if self.units is not None and self.unit_price is not None:
+            return round(float(self.units) * float(self.unit_price), 2)
+        return 0.0
+
+    def __str__(self):
+        return f"{self.month_short_name} {self.rent_year} - Rs {self.total_amount} ({self.paid_from or 'Tenant'})"

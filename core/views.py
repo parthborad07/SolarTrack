@@ -9,8 +9,8 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render, get_object_or_404
 from django.utils import timezone
 
-from .forms import EnergyReadingForm, SolarProfileForm, SignUpForm
-from .models import EnergyReading, SolarProfile, ElectricityBill
+from .forms import EnergyReadingForm, SolarProfileForm, SignUpForm, RentEntryForm
+from .models import EnergyReading, SolarProfile, ElectricityBill, RentEntry
 from .billing import compute_torrent_bill
 
 
@@ -438,7 +438,17 @@ def profile(request):
     else:
         form = SolarProfileForm(instance=solar_profile)
 
-    return render(request, "core/profile.html", {"form": form, "plant": solar_profile})
+    rent_entries = RentEntry.objects.filter(user=request.user)
+    return render(
+        request,
+        "core/profile.html",
+        {
+            "form": form,
+            "plant": solar_profile,
+            "rent_count": rent_entries.count(),
+            "latest_rent": rent_entries.first(),
+        },
+    )
 
 
 def _parse_float_param(request, key, default):
@@ -614,6 +624,118 @@ def delete_bill(request, bill_id):
         bill.delete()
         messages.success(request, f"Bill {bill_no} has been deleted successfully.")
     return redirect("core:billing-dashboard")
+
+
+@login_required
+def rent_sheet(request):
+    """Professional home rent & sub-meter electricity sheet view with add & filter support."""
+    if request.method == "POST":
+        form = RentEntryForm(request.POST)
+        if form.is_valid():
+            entry = form.save(commit=False)
+            entry.user = request.user
+            entry.save()
+            messages.success(
+                request,
+                f"Rent entry for {entry.month_short_name} {entry.rent_year} added successfully.",
+            )
+            return redirect("core:rent-sheet")
+    else:
+        latest = RentEntry.objects.filter(user=request.user).first()
+        next_month = ((latest.rent_month % 12) + 1) if latest else timezone.localdate().month
+        next_year = (
+            latest.rent_year + (1 if latest.rent_month == 12 else 0)
+            if latest
+            else timezone.localdate().year
+        )
+        form = RentEntryForm(initial={
+            "rent_month": next_month,
+            "rent_year": next_year,
+            "rent_amount": latest.rent_amount if latest else 6100,
+            "unit_price": latest.unit_price if (latest and latest.unit_price is not None) else 8,
+            "paid_from": latest.paid_from if latest else "",
+            "paid_to": latest.paid_to if latest else request.user.username,
+            "payment_mode": "online",
+        })
+
+    all_entries = RentEntry.objects.filter(user=request.user)
+    years = sorted({e.rent_year for e in all_entries} | {timezone.localdate().year}, reverse=True)
+    tenants = sorted({e.paid_from.strip() for e in all_entries if e.paid_from.strip()})
+
+    selected_year = request.GET.get("year", "all")
+    selected_tenant = request.GET.get("tenant", "all")
+    selected_mode = request.GET.get("mode", "all")
+
+    entries_qs = all_entries
+    if selected_year != "all":
+        try:
+            entries_qs = entries_qs.filter(rent_year=int(selected_year))
+        except ValueError:
+            selected_year = "all"
+
+    if selected_tenant != "all":
+        entries_qs = entries_qs.filter(paid_from__iexact=selected_tenant)
+
+    if selected_mode != "all":
+        entries_qs = entries_qs.filter(payment_mode=selected_mode)
+
+    # Chronological order (like a sheet: Feb -> Nov, or filtered)
+    entries = list(entries_qs.order_by("rent_year", "rent_month", "id"))
+
+    total_rent = round(sum(float(e.rent_amount) for e in entries), 2)
+    total_units = round(sum(float(e.units or 0) for e in entries), 2)
+    total_electricity = round(sum(e.electricity_charge for e in entries), 2)
+    total_collected = round(sum(float(e.total_amount) for e in entries), 2)
+    online_count = sum(1 for e in entries if e.payment_mode == "online")
+    offline_count = sum(1 for e in entries if e.payment_mode == "offline")
+
+    return render(
+        request,
+        "core/rent_sheet.html",
+        {
+            "entries": entries,
+            "form": form,
+            "years": years,
+            "tenants": tenants,
+            "selected_year": selected_year,
+            "selected_tenant": selected_tenant,
+            "selected_mode": selected_mode,
+            "total_rent": total_rent,
+            "total_units": total_units,
+            "total_electricity": total_electricity,
+            "total_collected": total_collected,
+            "online_count": online_count,
+            "offline_count": offline_count,
+            "open_modal": request.method == "POST" and not form.is_valid(),
+        },
+    )
+
+
+@login_required
+def edit_rent_entry(request, entry_id):
+    """Update an existing RentEntry belonging to the logged-in user."""
+    entry = get_object_or_404(RentEntry, id=entry_id, user=request.user)
+    if request.method == "POST":
+        form = RentEntryForm(request.POST, instance=entry)
+        if form.is_valid():
+            form.save()
+            messages.success(
+                request,
+                f"Rent entry for {entry.month_short_name} {entry.rent_year} updated.",
+            )
+            return redirect("core:rent-sheet")
+    return redirect("core:rent-sheet")
+
+
+@login_required
+def delete_rent_entry(request, entry_id):
+    """Delete an existing RentEntry belonging to the logged-in user."""
+    if request.method == "POST":
+        entry = get_object_or_404(RentEntry, id=entry_id, user=request.user)
+        label = f"{entry.month_short_name} {entry.rent_year}"
+        entry.delete()
+        messages.success(request, f"Rent entry ({label}) removed.")
+    return redirect("core:rent-sheet")
 
 
 def page_not_found(request, exception=None):

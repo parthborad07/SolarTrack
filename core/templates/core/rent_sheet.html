@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    {% load static %}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Home Rent &amp; Unit Ledger · SolarTrack</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
+    <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
+
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+
+    <!-- Theme Preference Initialization -->
+    <script>
+        (function () {
+            localStorage.setItem("solartrack_theme", "light");
+            document.documentElement.setAttribute("data-bs-theme", "light");
+        })();
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5.3 & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'core/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --bg-base: #F8FAFC;
+            --text-primary: #0F172A;
+            --text-secondary: #334155;
+            --text-muted: #64748B;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            background-image:
+                radial-gradient(at 12% 10%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
+                radial-gradient(at 88% 20%, rgba(16, 185, 129, 0.06) 0px, transparent 40%),
+                linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4, .brand-font {
+            font-family: 'Outfit', sans-serif;
+            color: #0F172A;
+        }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid #E2E8F0;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .glass-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+        }
+
+        .kpi-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 18px;
+            box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.09);
+        }
+
+        .kpi-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .icon-emerald { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+        .icon-amber   { background: #FEF3C7; color: #B45309; border: 1px solid #FCD34D; }
+        .icon-cyan    { background: #E0F2FE; color: #0369A1; border: 1px solid #BAE6FD; }
+        .icon-purple  { background: #F3E8FF; color: #6D28D9; border: 1px solid #DDD6FE; }
+
+        .kpi-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #0F172A;
+            line-height: 1.15;
+        }
+
+        .btn-solar-primary {
+            background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            color: #FFFFFF !important;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.32);
+            transition: all 0.22s ease;
+        }
+
+        .btn-solar-primary:hover {
+            background: linear-gradient(135deg, #FBBF24 0%, #F59E0B 100%);
+            color: #0F172A !important;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .btn-solar-glass {
+            background: #FFFFFF;
+            color: #0F172A;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-solar-glass:hover {
+            background: #F8FAFC;
+            color: #0F172A;
+            border-color: #94A3B8;
+        }
+
+        /* Ledger Table */
+        .rent-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .rent-table {
+            width: 100%;
+            min-width: 960px;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+
+        .rent-table thead th {
+            background: #F8FAFC;
+            color: #475569;
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 13px 14px;
+            border-bottom: 2px solid #E2E8F0;
+            white-space: nowrap;
+        }
+
+        .rent-table tbody tr {
+            border-bottom: 1px solid #F1F5F9;
+            transition: background-color 0.15s ease;
+        }
+
+        .rent-table tbody tr:hover {
+            background-color: #FFFBEB;
+        }
+
+        .rent-table td {
+            padding: 13px 14px;
+            vertical-align: middle;
+            font-size: 0.91rem;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        .rent-table tfoot td {
+            background: #F8FAFC;
+            border-top: 2px solid #CBD5E1;
+            padding: 14px;
+            font-weight: 800;
+            color: #0F172A;
+            white-space: nowrap;
+        }
+
+        .month-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #FEF3C7;
+            color: #92400E;
+            border: 1px solid #FDE68A;
+            border-radius: 10px;
+            padding: 4px 10px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .mode-online {
+            background: #ECFDF5;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+        }
+
+        .mode-offline {
+            background: #FFF7ED;
+            color: #C2410C;
+            border: 1px solid #FED7AA;
+        }
+
+        .mode-adjustment {
+            background: #F3E8FF;
+            color: #6D28D9;
+            border: 1px solid #DDD6FE;
+        }
+
+        .mode-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border-radius: 50px;
+            padding: 4px 10px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+
+        .form-control, .form-select {
+            background-color: #FFFFFF !important;
+            border: 1.5px solid #CBD5E1 !important;
+            color: #0F172A !important;
+            font-weight: 600 !important;
+            border-radius: 10px !important;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #D97706 !important;
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.18) !important;
+        }
+
+        @media (max-width: 576px) {
+            .kpi-value {
+                font-size: 1.25rem;
+            }
+            .kpi-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sticky Header -->
+    <header class="glass-nav py-3">
+        <div class="container-fluid px-3 px-md-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-2 gap-md-3">
+                <a href="{% url 'core:profile' %}" class="btn-solar-glass" title="Back to Profile">
+                    <i class="bi bi-arrow-left"></i>
+                    <span class="d-none d-sm-inline">Profile</span>
+                </a>
+                <a href="{% url 'core:dashboard' %}" class="btn-solar-glass" title="Dashboard">
+                    <i class="bi bi-grid-fill text-warning"></i>
+                    <span class="d-none d-md-inline">Dashboard</span>
+                </a>
+                <div class="ms-1">
+                    <h1 class="h5 fw-bold mb-0">Home Rent &amp; Unit Ledger</h1>
+                    <div class="text-secondary small d-none d-sm-block">Monthly rent, sub-meter electricity &amp; payment records</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-solar-primary d-flex align-items-center gap-2" onclick="openAddModal()">
+                    <i class="bi bi-plus-circle-fill"></i>
+                    <span>Add Rent Entry</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-fluid px-3 px-md-4 py-4">
+        <!-- Flash Messages -->
+        {% if messages %}
+        <div class="mb-3" id="flashMessagesContainer">
+            {% for message in messages %}
+            <div class="alert alert-success flash-alert d-flex align-items-center justify-content-between p-3 rounded-4 border-0 shadow-sm mb-2"
+                style="background: #ECFDF5; color: #065F46; border-left: 4px solid #10B981 !important;">
+                <div class="d-flex align-items-center gap-2 fw-semibold">
+                    <i class="bi bi-check-circle-fill text-success fs-5"></i>
+                    <span>{{ message }}</span>
+                </div>
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Summary KPI Cards -->
+        <section class="row g-2 g-md-3 mb-4">
+            <div class="col-6 col-xl-3">
+                <div class="kpi-card p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small text-uppercase fw-bold">Total Collected</div>
+                            <div class="kpi-value mt-1 text-success">₹{{ total_collected|floatformat:"-2" }}</div>
+                            <div class="text-muted small mt-1">{{ entries|length }} payment record{{ entries|length|pluralize }}</div>
+                        </div>
+                        <div class="kpi-icon icon-emerald">
+                            <i class="bi bi-cash-stack"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="kpi-card p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small text-uppercase fw-bold">Base Rent Total</div>
+                            <div class="kpi-value mt-1">₹{{ total_rent|floatformat:"-2" }}</div>
+                            <div class="text-muted small mt-1">Monthly house rent sum</div>
+                        </div>
+                        <div class="kpi-icon icon-amber">
+                            <i class="bi bi-house-door-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="kpi-card p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small text-uppercase fw-bold">Electricity Units</div>
+                            <div class="kpi-value mt-1" style="color: #0284C7;">{{ total_units|floatformat:"-2" }} <span class="fs-6 fw-semibold text-secondary">Units</span></div>
+                            <div class="text-muted small mt-1">Unit bill: ₹{{ total_electricity|floatformat:"-2" }}</div>
+                        </div>
+                        <div class="kpi-icon icon-cyan">
+                            <i class="bi bi-lightning-charge-fill"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-6 col-xl-3">
+                <div class="kpi-card p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="text-secondary small text-uppercase fw-bold">Payment Split</div>
+                            <div class="kpi-value mt-1" style="color: #6D28D9;">{{ online_count }} <span class="fs-6 fw-semibold text-secondary">Online</span></div>
+                            <div class="text-muted small mt-1">{{ offline_count }} Offline &bull; {{ tenants|length }} Tenant{{ tenants|length|pluralize }}</div>
+                        </div>
+                        <div class="kpi-icon icon-purple">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ledger Card -->
+        <section class="glass-card overflow-hidden mb-5">
+            <!-- Filter Toolbar -->
+            <div class="p-3 p-md-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Monthly Rent Sheet</h2>
+                    <div class="text-secondary small">Complete digital ledger of rent, sub-meter units, payer &amp; receiver</div>
+                </div>
+
+                <form method="get" id="rentFilterForm" class="d-flex flex-wrap align-items-center gap-2">
+                    <select name="year" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <option value="all" {% if selected_year == "all" %}selected{% endif %}>All Years</option>
+                        {% for yr in years %}
+                        <option value="{{ yr }}" {% if selected_year|stringformat:"s" == yr|stringformat:"s" %}selected{% endif %}>{{ yr }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="tenant" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <option value="all" {% if selected_tenant == "all" %}selected{% endif %}>All Tenants</option>
+                        {% for t in tenants %}
+                        <option value="{{ t }}" {% if selected_tenant == t %}selected{% endif %}>{{ t }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="mode" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+                        <option value="all" {% if selected_mode == "all" %}selected{% endif %}>All Modes</option>
+                        <option value="online" {% if selected_mode == "online" %}selected{% endif %}>Online</option>
+                        <option value="offline" {% if selected_mode == "offline" %}selected{% endif %}>Offline</option>
+                        <option value="adjustment" {% if selected_mode == "adjustment" %}selected{% endif %}>Adjustment / Goods</option>
+                    </select>
+
+                    {% if selected_year != "all" or selected_tenant != "all" or selected_mode != "all" %}
+                    <a href="{% url 'core:rent-sheet' %}" class="btn btn-sm btn-solar-glass py-1 px-2">Reset</a>
+                    {% endif %}
+                </form>
+            </div>
+
+            {% if entries %}
+            <div class="rent-table-wrap">
+                <table class="rent-table">
+                    <thead>
+                        <tr>
+                            <th>Rent Month</th>
+                            <th>Receive Date</th>
+                            <th class="text-end">Amount</th>
+                            <th>Unit From - To</th>
+                            <th class="text-end">Unit</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Total</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Payment Mode / Notes</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in entries %}
+                        <tr>
+                            <td>
+                                <span class="month-pill">
+                                    <span>{{ e.month_short_name }} ({{ e.rent_month }})</span>
+                                    <span class="opacity-75 fw-normal">{{ e.rent_year }}</span>
+                                </span>
+                            </td>
+                            <td>
+                                {% if e.receive_date %}
+                                <span class="fw-semibold">{{ e.receive_date|date:"d/m/Y" }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-semibold">₹{{ e.rent_amount|floatformat:"-2" }}</td>
+                            <td>
+                                {% if e.unit_from_to %}
+                                <span class="badge bg-light text-dark border fw-semibold px-2 py-1">{{ e.unit_from_to }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if e.units != None %}
+                                <span class="fw-semibold text-primary">{{ e.units|floatformat:"-2" }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if e.unit_price != None %}
+                                <span>₹{{ e.unit_price|floatformat:"-2" }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-bold fs-6 text-success">₹{{ e.total_amount|floatformat:"-2" }}</td>
+                            <td class="fw-semibold text-capitalize">{{ e.paid_from|default:"—" }}</td>
+                            <td class="text-secondary fw-semibold text-capitalize">{{ e.paid_to|default:"—" }}</td>
+                            <td>
+                                <div class="d-flex flex-column align-items-start gap-1">
+                                    {% if e.payment_mode == "online" %}
+                                    <span class="mode-badge mode-online">
+                                        <i class="bi bi-phone-fill"></i> Online
+                                    </span>
+                                    {% elif e.payment_mode == "offline" %}
+                                    <span class="mode-badge mode-offline">
+                                        <i class="bi bi-cash"></i> Offline
+                                    </span>
+                                    {% else %}
+                                    <span class="mode-badge mode-adjustment">
+                                        <i class="bi bi-arrow-left-right"></i> Adjustment
+                                    </span>
+                                    {% endif %}
+                                    {% if e.notes %}
+                                    <span class="text-muted small">{{ e.notes }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-solar-glass py-1 px-2"
+                                        title="Edit entry"
+                                        data-edit-url="{% url 'core:rent-edit' e.id %}"
+                                        data-month="{{ e.rent_month }}"
+                                        data-year="{{ e.rent_year }}"
+                                        data-date="{% if e.receive_date %}{{ e.receive_date|date:'Y-m-d' }}{% endif %}"
+                                        data-rent="{{ e.rent_amount|floatformat:'-2' }}"
+                                        data-range="{{ e.unit_from_to }}"
+                                        data-units="{% if e.units != None %}{{ e.units|floatformat:'-2' }}{% endif %}"
+                                        data-price="{% if e.unit_price != None %}{{ e.unit_price|floatformat:'-2' }}{% endif %}"
+                                        data-total="{{ e.total_amount|floatformat:'-2' }}"
+                                        data-from="{{ e.paid_from }}"
+                                        data-to="{{ e.paid_to }}"
+                                        data-mode="{{ e.payment_mode }}"
+                                        data-notes="{{ e.notes }}"
+                                        onclick="openEditModal(this)">
+                                        <i class="bi bi-pencil-square text-warning"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger py-1 px-2"
+                                        title="Delete entry"
+                                        data-delete-url="{% url 'core:rent-delete' e.id %}"
+                                        data-label="{{ e.month_short_name }} {{ e.rent_year }} (₹{{ e.total_amount|floatformat:'-2' }})"
+                                        onclick="openDeleteModal(this.dataset.deleteUrl, this.dataset.label)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2">Total ({{ entries|length }} Months)</td>
+                            <td class="text-end">₹{{ total_rent|floatformat:"-2" }}</td>
+                            <td></td>
+                            <td class="text-end text-primary">{{ total_units|floatformat:"-2" }}</td>
+                            <td></td>
+                            <td class="text-end text-success fs-5">₹{{ total_collected|floatformat:"-2" }}</td>
+                            <td colspan="4" class="text-end text-muted small fw-semibold">
+                                Electricity Total: ₹{{ total_electricity|floatformat:"-2" }}
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-5 text-center">
+                <div class="d-inline-flex align-items-center justify-content-center mb-3"
+                    style="width: 58px; height: 58px; border-radius: 16px; background: #FEF3C7; color: #D97706; font-size: 1.7rem;">
+                    <i class="bi bi-journal-plus"></i>
+                </div>
+                <h3 class="h5 fw-bold mb-2">No Rent Entries Found</h3>
+                <p class="text-secondary small mb-4">Click "Add Rent Entry" above to record your first monthly rent &amp; sub-meter reading.</p>
+                <button type="button" class="btn btn-solar-primary" onclick="openAddModal()">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Add First Rent Entry
+                </button>
+            </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <!-- Add / Edit Rent Modal -->
+    <div class="modal fade" id="rentModal" tabindex="-1" aria-labelledby="rentModalTitle" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="p-2 rounded-3" style="background: #FEF3C7; color: #D97706;">
+                            <i class="bi bi-house-check-fill"></i>
+                        </div>
+                        <h5 class="modal-title fw-bold mb-0" id="rentModalTitle">Add Rent Entry</h5>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'core:rent-sheet' %}" id="rentEntryForm">
+                    {% csrf_token %}
+                    <div class="modal-body p-4">
+                        {% if form.errors %}
+                        <div class="alert alert-danger small rounded-3">
+                            {{ form.errors }}
+                        </div>
+                        {% endif %}
+                        <div class="row g-3">
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-bold" for="id_rent_month">Rent Month</label>
+                                {{ form.rent_month }}
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-bold" for="id_rent_year">Year</label>
+                                {{ form.rent_year }}
+                            </div>
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-bold" for="id_receive_date">Receive Date</label>
+                                {{ form.receive_date }}
+                            </div>
+
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-bold" for="id_rent_amount">Rent Amount (Rs)</label>
+                                {{ form.rent_amount }}
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-bold" for="id_unit_from_to">Unit From - To</label>
+                                {{ form.unit_from_to }}
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-bold" for="id_units">Units</label>
+                                {{ form.units }}
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-bold" for="id_unit_price">Unit Price (Rs)</label>
+                                {{ form.unit_price }}
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-bold" for="id_total_amount">Total Amount (Rs)</label>
+                                {{ form.total_amount }}
+                                <div class="text-muted small mt-1" id="calcHint"></div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-bold" for="id_paid_from">From (Tenant)</label>
+                                {{ form.paid_from }}
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <label class="form-label small fw-bold" for="id_paid_to">To (Receiver)</label>
+                                {{ form.paid_to }}
+                            </div>
+
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-bold" for="id_payment_mode">Payment Mode</label>
+                                {{ form.payment_mode }}
+                            </div>
+                            <div class="col-12 col-md-8">
+                                <label class="form-label small fw-bold" for="id_notes">Notes / Settlement (Optional)</label>
+                                {{ form.notes }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-solar-glass" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-solar-primary" id="rentModalSubmitBtn">
+                            <i class="bi bi-check-circle-fill me-1"></i> Save Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteRentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg p-3 text-center">
+                <div class="modal-body">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
+                        style="width: 56px; height: 56px; background: #FEE2E2; color: #DC2626; font-size: 1.5rem;">
+                        <i class="bi bi-trash3-fill"></i>
+                    </div>
+                    <h5 class="fw-bold">Delete Rent Entry?</h5>
+                    <p class="text-secondary small mb-4">
+                        Are you sure you want to remove <strong id="deleteRentLabel"></strong>? This cannot be undone.
+                    </p>
+                    <form method="post" id="deleteRentForm" action="">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-solar-glass" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-danger fw-bold px-4" style="border-radius: 12px;">
+                                Delete
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let rentModalInstance = null;
+        let deleteModalInstance = null;
+        let totalManuallyEdited = false;
+
+        const addActionUrl = "{% url 'core:rent-sheet' %}";
+
+        function updateAutoTotal(forceUpdate) {
+            const rentInput = document.getElementById("id_rent_amount");
+            const unitsInput = document.getElementById("id_units");
+            const priceInput = document.getElementById("id_unit_price");
+            const totalInput = document.getElementById("id_total_amount");
+            const calcHint = document.getElementById("calcHint");
+
+            const rent = parseFloat(rentInput.value) || 0;
+            const units = parseFloat(unitsInput.value) || 0;
+            const price = parseFloat(priceInput.value) || 0;
+            const elec = units * price;
+            const computed = Math.round((rent + elec) * 100) / 100;
+
+            if (units > 0 && price > 0) {
+                calcHint.textContent = `Rent ₹${rent} + Elec ₹${elec} = ₹${computed}`;
+            } else {
+                calcHint.textContent = rent > 0 ? `Base Rent ₹${rent}` : "";
+            }
+
+            if ((forceUpdate || !totalManuallyEdited) && rentInput.value !== "") {
+                totalInput.value = computed;
+            }
+        }
+
+        function openAddModal() {
+            const form = document.getElementById("rentEntryForm");
+            form.action = addActionUrl;
+            document.getElementById("rentModalTitle").textContent = "Add Rent Entry";
+            document.getElementById("rentModalSubmitBtn").innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Save Entry';
+            totalManuallyEdited = false;
+
+            document.getElementById("id_receive_date").value = "";
+            document.getElementById("id_unit_from_to").value = "";
+            document.getElementById("id_units").value = "";
+            document.getElementById("id_notes").value = "";
+            updateAutoTotal(true);
+
+            rentModalInstance.show();
+        }
+
+        function openEditModal(btn) {
+            const form = document.getElementById("rentEntryForm");
+            form.action = btn.dataset.editUrl;
+            document.getElementById("rentModalTitle").textContent = "Edit Rent Entry";
+            document.getElementById("rentModalSubmitBtn").innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Update Entry';
+
+            document.getElementById("id_rent_month").value = btn.dataset.month;
+            document.getElementById("id_rent_year").value = btn.dataset.year;
+            document.getElementById("id_receive_date").value = btn.dataset.date;
+            document.getElementById("id_rent_amount").value = btn.dataset.rent;
+            document.getElementById("id_unit_from_to").value = btn.dataset.range;
+            document.getElementById("id_units").value = btn.dataset.units;
+            document.getElementById("id_unit_price").value = btn.dataset.price;
+            document.getElementById("id_total_amount").value = btn.dataset.total;
+            document.getElementById("id_paid_from").value = btn.dataset.from;
+            document.getElementById("id_paid_to").value = btn.dataset.to;
+            document.getElementById("id_payment_mode").value = btn.dataset.mode;
+            document.getElementById("id_notes").value = btn.dataset.notes;
+
+            totalManuallyEdited = true;
+            updateAutoTotal(false);
+            rentModalInstance.show();
+        }
+
+        function openDeleteModal(url, label) {
+            document.getElementById("deleteRentForm").action = url;
+            document.getElementById("deleteRentLabel").textContent = label;
+            deleteModalInstance.show();
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            rentModalInstance = new bootstrap.Modal(document.getElementById("rentModal"));
+            deleteModalInstance = new bootstrap.Modal(document.getElementById("deleteRentModal"));
+
+            const rangeInput = document.getElementById("id_unit_from_to");
+            const unitsInput = document.getElementById("id_units");
+            const rentInput = document.getElementById("id_rent_amount");
+            const priceInput = document.getElementById("id_unit_price");
+            const totalInput = document.getElementById("id_total_amount");
+
+            rangeInput.addEventListener("input", function () {
+                const m = rangeInput.value.match(/^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/);
+                if (m) {
+                    const start = parseFloat(m[1]);
+                    const end = parseFloat(m[2]);
+                    if (end >= start) {
+                        unitsInput.value = Math.round((end - start) * 100) / 100;
+                        updateAutoTotal(false);
+                    }
+                }
+            });
+
+            [rentInput, unitsInput, priceInput].forEach((el) => {
+                el.addEventListener("input", function () {
+                    updateAutoTotal(false);
+                });
+            });
+
+            totalInput.addEventListener("input", function () {
+                totalManuallyEdited = true;
+            });
+
+            {% if open_modal %}
+            rentModalInstance.show();
+            {% endif %}
+
+            setTimeout(function () {
+                document.querySelectorAll(".flash-alert").forEach((el) => {
+                    el.style.transition = "opacity 0.4s ease";
+                    el.style.opacity = "0";
+                    setTimeout(() => el.remove(), 400);
+                });
+            }, 3500);
+        });
+    </script>
+</body>
+
+</html>

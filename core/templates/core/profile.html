@@ -239,6 +239,37 @@
                         </div>
                     </form>
 
+                    <!-- Home Rent & Sub-Meter Sheet Card -->
+                    <div class="p-3 p-md-4 rounded-4 mt-4 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3"
+                        style="background: #F8FAFC; border: 1.5px solid #E2E8F0;">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-3 rounded-4 flex-shrink-0"
+                                style="background: #FEF3C7; color: #D97706; font-size: 1.4rem;">
+                                <i class="bi bi-house-check-fill"></i>
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <h2 class="h6 fw-bold text-dark-primary mb-0">Home Rent &amp; Unit Sheet</h2>
+                                    <span class="badge rounded-pill bg-warning bg-opacity-15 text-warning border border-warning border-opacity-25"
+                                        style="color: #B45309 !important; font-size: 0.72rem;">
+                                        {{ rent_count }} Entries
+                                    </span>
+                                </div>
+                                <div class="text-dark-secondary small mt-1">
+                                    {% if latest_rent %}
+                                    Last entry: <strong>{{ latest_rent.month_short_name }} {{ latest_rent.rent_year }}</strong> &bull; Rs {{ latest_rent.total_amount }} ({{ latest_rent.paid_from|default:"Tenant" }})
+                                    {% else %}
+                                    Track monthly tenant rent, sub-meter units, and payment modes in one place.
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{% url 'core:rent-sheet' %}" class="btn btn-solar-primary flex-shrink-0 d-inline-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-table"></i>
+                            <span>Open Rent Sheet</span>
+                        </a>
+                    </div>
+
                     <!-- Account & Session / Log Out Section -->
                     <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3 pt-4 mt-5 border-top border-secondary border-opacity-25">
                         <div class="d-flex align-items-center gap-3">

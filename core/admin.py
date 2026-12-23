@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import EnergyReading, SolarProfile, ElectricityBill
+from .models import EnergyReading, SolarProfile, ElectricityBill, RentEntry
 
 
 @admin.register(EnergyReading)
@@ -58,3 +58,24 @@ class ElectricityBillAdmin(admin.ModelAdmin):
     date_hierarchy = "end_date"
     ordering = ("-end_date", "-id")
     readonly_fields = ("created_at",)
+
+
+@admin.register(RentEntry)
+class RentEntryAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "rent_month",
+        "rent_year",
+        "receive_date",
+        "rent_amount",
+        "unit_from_to",
+        "units",
+        "unit_price",
+        "total_amount",
+        "paid_from",
+        "paid_to",
+        "payment_mode",
+    )
+    list_filter = ("user", "rent_year", "payment_mode")
+    search_fields = ("paid_from", "paid_to", "notes")
+    ordering = ("-rent_year", "-rent_month", "-id")
