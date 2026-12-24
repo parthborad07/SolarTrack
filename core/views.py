@@ -2,16 +2,49 @@ import uuid
 from calendar import monthrange
 from datetime import date, timedelta
 from collections import defaultdict
+from functools import wraps
 
 from django.contrib import messages
 from django.contrib.auth import login as auth_login
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render, get_object_or_404
 from django.utils import timezone
 
 from .forms import EnergyReadingForm, SolarProfileForm, SignUpForm, RentEntryForm
 from .models import EnergyReading, SolarProfile, ElectricityBill, RentEntry
 from .billing import compute_torrent_bill
+
+
+def _get_rent_viewer_profile(user):
+    """Return the user's SolarProfile if this account is a read-only rent viewer, else None."""
+    if not user or not user.is_authenticated:
+        return None
+    solar_profile = SolarProfile.objects.filter(user=user).first()
+    if solar_profile and solar_profile.is_rent_viewer:
+        return solar_profile
+    return None
+
+
+def _solar_owner_required(view_func):
+    """Block rent-only viewer accounts from solar, billing, and profile pages."""
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if _get_rent_viewer_profile(request.user) is not None:
+            return redirect("core:rent-sheet")
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
+
+
+@login_required
+def post_login_redirect(request):
+    """Route logged-in users to Rent Sheet (view-only) or Solar Dashboard based on role."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return redirect("core:rent-sheet")
+    return redirect("core:dashboard")
 
 
 def landing_page(request):
@@ -21,7 +54,7 @@ def landing_page(request):
     Users must log in to access personal dashboards and readings.
     """
     if request.user.is_authenticated:
-        return redirect("core:dashboard")
+        return redirect("core:post-login")
 
     return render(
         request,
@@ -39,7 +72,7 @@ def signup_view(request):
     Immediately logs in the user and redirects to the dashboard upon success.
     """
     if request.user.is_authenticated:
-        return redirect("core:dashboard")
+        return redirect("core:post-login")
 
     if request.method == "POST":
         form = SignUpForm(request.POST)
@@ -117,7 +150,7 @@ def _build_daily_energy_maps(unique_readings):
     return daily_gen_map, daily_cons_map, daily_estimated_map
 
 
-@login_required
+@_solar_owner_required
 def dashboard(request):
     readings = list(
         EnergyReading.objects.filter(user=request.user).order_by("reading_date", "pk")
@@ -393,7 +426,7 @@ def dashboard(request):
     )
 
 
-@login_required
+@_solar_owner_required
 def add_reading(request):
     if request.method == "POST":
         form = EnergyReadingForm(request.POST)
@@ -408,7 +441,7 @@ def add_reading(request):
     return render(request, "core/reading_form.html", {"form": form, "is_edit": False})
 
 
-@login_required
+@_solar_owner_required
 def edit_reading(request, reading_id):
     reading = get_object_or_404(EnergyReading, id=reading_id, user=request.user)
 
@@ -426,7 +459,7 @@ def edit_reading(request, reading_id):
         {"form": form, "is_edit": True, "reading": reading},
     )
 
-@login_required
+@_solar_owner_required
 def profile(request):
     solar_profile, _ = SolarProfile.objects.get_or_create(user=request.user)
 
@@ -464,7 +497,7 @@ def _parse_float_param(request, key, default):
         return default
 
 
-@login_required
+@_solar_owner_required
 def billing_dashboard(request):
     solar_profile, _ = SolarProfile.objects.get_or_create(user=request.user)
     readings = list(EnergyReading.objects.filter(user=request.user).order_by("reading_date", "id"))
@@ -590,7 +623,7 @@ def billing_dashboard(request):
     )
 
 
-@login_required
+@_solar_owner_required
 def bill_invoice(request, bill_id):
     bill = get_object_or_404(ElectricityBill, id=bill_id, user=request.user)
     solar_profile, _ = SolarProfile.objects.get_or_create(user=request.user)
@@ -616,7 +649,7 @@ def bill_invoice(request, bill_id):
     )
 
 
-@login_required
+@_solar_owner_required
 def delete_bill(request, bill_id):
     if request.method == "POST":
         bill = get_object_or_404(ElectricityBill, id=bill_id, user=request.user)
@@ -628,37 +661,58 @@ def delete_bill(request, bill_id):
 
 @login_required
 def rent_sheet(request):
-    """Professional home rent & sub-meter electricity sheet view with add & filter support."""
-    if request.method == "POST":
-        form = RentEntryForm(request.POST)
-        if form.is_valid():
-            entry = form.save(commit=False)
-            entry.user = request.user
-            entry.save()
-            messages.success(
-                request,
-                f"Rent entry for {entry.month_short_name} {entry.rent_year} added successfully.",
-            )
-            return redirect("core:rent-sheet")
-    else:
-        latest = RentEntry.objects.filter(user=request.user).first()
-        next_month = ((latest.rent_month % 12) + 1) if latest else timezone.localdate().month
-        next_year = (
-            latest.rent_year + (1 if latest.rent_month == 12 else 0)
-            if latest
-            else timezone.localdate().year
-        )
-        form = RentEntryForm(initial={
-            "rent_month": next_month,
-            "rent_year": next_year,
-            "rent_amount": latest.rent_amount if latest else 6100,
-            "unit_price": latest.unit_price if (latest and latest.unit_price is not None) else 8,
-            "paid_from": latest.paid_from if latest else "",
-            "paid_to": latest.paid_to if latest else request.user.username,
-            "payment_mode": "online",
-        })
+    """Professional home rent & sub-meter electricity sheet view (editable for owner, view-only for tenants)."""
+    viewer_profile = _get_rent_viewer_profile(request.user)
+    is_read_only = viewer_profile is not None
 
-    all_entries = RentEntry.objects.filter(user=request.user)
+    if is_read_only:
+        if request.method == "POST":
+            return HttpResponseForbidden("Read-only access: tenants cannot modify rent entries.")
+        owner_user = viewer_profile.rent_owner
+        form = None
+        all_entries = RentEntry.objects.filter(user=owner_user) if owner_user else RentEntry.objects.none()
+        viewer_tenant_filter = viewer_profile.rent_tenant_filter.strip()
+        if viewer_tenant_filter:
+            all_entries = all_entries.filter(paid_from__iexact=viewer_tenant_filter)
+        rent_viewers = []
+    else:
+        viewer_tenant_filter = ""
+        if request.method == "POST":
+            form = RentEntryForm(request.POST)
+            if form.is_valid():
+                entry = form.save(commit=False)
+                entry.user = request.user
+                entry.save()
+                messages.success(
+                    request,
+                    f"Rent entry for {entry.month_short_name} {entry.rent_year} added successfully.",
+                )
+                return redirect("core:rent-sheet")
+        else:
+            latest = RentEntry.objects.filter(user=request.user).first()
+            next_month = ((latest.rent_month % 12) + 1) if latest else timezone.localdate().month
+            next_year = (
+                latest.rent_year + (1 if latest.rent_month == 12 else 0)
+                if latest
+                else timezone.localdate().year
+            )
+            form = RentEntryForm(initial={
+                "rent_month": next_month,
+                "rent_year": next_year,
+                "rent_amount": latest.rent_amount if latest else 6100,
+                "unit_price": latest.unit_price if (latest and latest.unit_price is not None) else 8,
+                "paid_from": latest.paid_from if latest else "",
+                "paid_to": latest.paid_to if latest else request.user.username,
+                "payment_mode": "online",
+            })
+
+        all_entries = RentEntry.objects.filter(user=request.user)
+        rent_viewers = list(
+            SolarProfile.objects.select_related("user")
+            .filter(is_rent_viewer=True, rent_owner=request.user)
+            .order_by("user__username")
+        )
+
     years = sorted({e.rent_year for e in all_entries} | {timezone.localdate().year}, reverse=True)
     tenants = sorted({e.paid_from.strip() for e in all_entries if e.paid_from.strip()})
 
@@ -673,7 +727,7 @@ def rent_sheet(request):
         except ValueError:
             selected_year = "all"
 
-    if selected_tenant != "all":
+    if not viewer_tenant_filter and selected_tenant != "all":
         entries_qs = entries_qs.filter(paid_from__iexact=selected_tenant)
 
     if selected_mode != "all":
@@ -695,6 +749,9 @@ def rent_sheet(request):
         {
             "entries": entries,
             "form": form,
+            "is_read_only": is_read_only,
+            "viewer_tenant_filter": viewer_tenant_filter,
+            "rent_viewers": rent_viewers,
             "years": years,
             "tenants": tenants,
             "selected_year": selected_year,
@@ -706,14 +763,16 @@ def rent_sheet(request):
             "total_collected": total_collected,
             "online_count": online_count,
             "offline_count": offline_count,
-            "open_modal": request.method == "POST" and not form.is_valid(),
+            "open_modal": (not is_read_only) and request.method == "POST" and not form.is_valid(),
         },
     )
 
 
 @login_required
 def edit_rent_entry(request, entry_id):
-    """Update an existing RentEntry belonging to the logged-in user."""
+    """Update an existing RentEntry belonging to the logged-in owner."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return HttpResponseForbidden("Read-only access.")
     entry = get_object_or_404(RentEntry, id=entry_id, user=request.user)
     if request.method == "POST":
         form = RentEntryForm(request.POST, instance=entry)
@@ -729,12 +788,62 @@ def edit_rent_entry(request, entry_id):
 
 @login_required
 def delete_rent_entry(request, entry_id):
-    """Delete an existing RentEntry belonging to the logged-in user."""
+    """Delete an existing RentEntry belonging to the logged-in owner."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return HttpResponseForbidden("Read-only access.")
     if request.method == "POST":
         entry = get_object_or_404(RentEntry, id=entry_id, user=request.user)
         label = f"{entry.month_short_name} {entry.rent_year}"
         entry.delete()
         messages.success(request, f"Rent entry ({label}) removed.")
+    return redirect("core:rent-sheet")
+
+
+@login_required
+def create_rent_viewer(request):
+    """Create a read-only tenant login linked to the owner's rent sheet."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return HttpResponseForbidden("Read-only access.")
+    if request.method == "POST":
+        username = (request.POST.get("username") or "").strip()
+        password = request.POST.get("password") or ""
+        tenant_filter = (request.POST.get("tenant_filter") or "").strip()
+
+        if not username or len(password) < 4:
+            messages.error(request, "Please enter a username and a password (min 4 characters).")
+        elif User.objects.filter(username__iexact=username).exists():
+            messages.error(request, f"Username '{username}' is already taken. Choose another one.")
+        else:
+            viewer_user = User.objects.create_user(username=username, password=password)
+            SolarProfile.objects.create(
+                user=viewer_user,
+                system_name="Rent Viewer",
+                is_rent_viewer=True,
+                rent_owner=request.user,
+                rent_tenant_filter=tenant_filter,
+            )
+            messages.success(
+                request,
+                f"View-only tenant login '{username}' created! They will only see the Rent Sheet.",
+            )
+    return redirect("core:rent-sheet")
+
+
+@login_required
+def delete_rent_viewer(request, viewer_id):
+    """Revoke and delete a read-only tenant viewer login."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return HttpResponseForbidden("Read-only access.")
+    if request.method == "POST":
+        viewer_profile = get_object_or_404(
+            SolarProfile,
+            id=viewer_id,
+            is_rent_viewer=True,
+            rent_owner=request.user,
+        )
+        uname = viewer_profile.user.username
+        viewer_profile.user.delete()
+        messages.success(request, f"Tenant login '{uname}' removed.")
     return redirect("core:rent-sheet")
 
 

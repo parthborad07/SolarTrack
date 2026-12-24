@@ -30,9 +30,11 @@ class SolarProfileAdmin(admin.ModelAdmin):
         "consumer_no",
         "solar_buyback_rate",
         "installation_date",
+        "is_rent_viewer",
+        "rent_owner",
         "updated_at",
     )
-    list_filter = ("city", "installation_date")
+    list_filter = ("city", "installation_date", "is_rent_viewer")
     search_fields = ("user__username", "user__email", "system_name", "consumer_no", "city")
     ordering = ("user__username",)
 

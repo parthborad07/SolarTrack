@@ -58,6 +58,15 @@ class SolarProfile(models.Model):
     solar_buyback_rate = models.DecimalField(
         max_digits=6, decimal_places=2, default=2.25, help_text="Surplus Solar Buyback Rate (Rs/unit)"
     )
+    is_rent_viewer = models.BooleanField(default=False)
+    rent_owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="rent_viewers",
+    )
+    rent_tenant_filter = models.CharField(max_length=100, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
