@@ -4,7 +4,7 @@
 <head>
     {% load static %}
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{% if is_edit %}Edit Reading{% else %}Add Reading{% endif %} · SolarTrack</title>
 
     <!-- Google Fonts -->
@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#16a34a">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Theme Preference Initialization -->
     <script>
@@ -43,6 +43,7 @@
         }
 
         body {
+            touch-action: manipulation;
             background-color: var(--bg-base);
             background-image: 
                 radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),

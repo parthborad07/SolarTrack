@@ -676,6 +676,7 @@ def rent_sheet(request):
             all_entries = all_entries.filter(paid_from__iexact=viewer_tenant_filter)
         rent_viewers = []
     else:
+        owner_user = request.user
         viewer_tenant_filter = ""
         if request.method == "POST":
             form = RentEntryForm(request.POST)
@@ -742,6 +743,8 @@ def rent_sheet(request):
     total_collected = round(sum(float(e.total_amount) for e in entries), 2)
     online_count = sum(1 for e in entries if e.payment_mode == "online")
     offline_count = sum(1 for e in entries if e.payment_mode == "offline")
+    owner_profile = SolarProfile.objects.filter(user=owner_user).first() if owner_user else None
+    security_deposit = owner_profile.rent_security_deposit if owner_profile else 10000
 
     return render(
         request,
@@ -752,6 +755,7 @@ def rent_sheet(request):
             "is_read_only": is_read_only,
             "viewer_tenant_filter": viewer_tenant_filter,
             "rent_viewers": rent_viewers,
+            "security_deposit": security_deposit,
             "years": years,
             "tenants": tenants,
             "selected_year": selected_year,
@@ -844,6 +848,26 @@ def delete_rent_viewer(request, viewer_id):
         uname = viewer_profile.user.username
         viewer_profile.user.delete()
         messages.success(request, f"Tenant login '{uname}' removed.")
+    return redirect("core:rent-sheet")
+
+
+@login_required
+def update_rent_deposit(request):
+    """Update the refundable security deposit amount shown on the owner's rent sheet."""
+    if _get_rent_viewer_profile(request.user) is not None:
+        return HttpResponseForbidden("Read-only access.")
+    if request.method == "POST":
+        raw = request.POST.get("rent_security_deposit", "")
+        try:
+            amount = round(max(0.0, float(raw)), 2)
+        except (TypeError, ValueError):
+            messages.error(request, "Please enter a valid deposit amount.")
+            return redirect("core:rent-sheet")
+
+        solar_profile, _ = SolarProfile.objects.get_or_create(user=request.user)
+        solar_profile.rent_security_deposit = amount
+        solar_profile.save(update_fields=["rent_security_deposit"])
+        messages.success(request, f"Security deposit updated to Rs {amount:g}.")
     return redirect("core:rent-sheet")
 
 

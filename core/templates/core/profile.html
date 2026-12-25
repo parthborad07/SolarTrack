@@ -4,7 +4,7 @@
 <head>
     {% load static %}
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Plant Profile · SolarTrack</title>
 
     <!-- Favicon -->
@@ -12,7 +12,7 @@
     <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
 
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#16a34a">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,7 @@
         }
 
         body {
+            touch-action: manipulation;
             background-color: #F8FAFC;
             background-image: 
                 radial-gradient(at 15% 15%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),

@@ -4,7 +4,7 @@
 <head>
     {% load static %}
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SolarTrack · Intelligent Solar Tracker Dashboard</title>
     <meta name="description"
         content="Intelligent Solar Tracker Dashboard and Analytics for Solar Generation, Grid Net Metering, and Sun Tracking.">
@@ -14,7 +14,7 @@
     <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
 
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#16a34a">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,11 @@
             --bg-base: #F8FAFC;
             --solar-emerald: #059669;
             --text-primary: #0F172A;
+        }
+
+        html,
+        body {
+            touch-action: manipulation;
         }
 
         body {
@@ -1410,6 +1415,8 @@
             consumptionGradient.addColorStop(0, "rgba(234, 88, 12, 0.22)");
             consumptionGradient.addColorStop(1, "rgba(234, 88, 12, 0.01)");
 
+            const isMobileView = () => window.innerWidth <= 576;
+
             const solarChart = new Chart(canvas, {
                 data: {
                     labels: labels,
@@ -1420,8 +1427,8 @@
                             data: dailyValues,
                             backgroundColor: emeraldGradient,
                             borderColor: emeraldBorder,
-                            borderWidth: 1.5,
-                            borderRadius: 8,
+                            borderWidth: isMobileView() ? 1 : 1.5,
+                            borderRadius: isMobileView() ? 4 : 8,
                             borderSkipped: false,
                             yAxisID: "y",
                             stack: "solar",
@@ -1435,8 +1442,8 @@
                             data: estimatedValues,
                             backgroundColor: estimatedGradient,
                             borderColor: estimatedBorder,
-                            borderWidth: 1.5,
-                            borderRadius: 8,
+                            borderWidth: isMobileView() ? 1 : 1.5,
+                            borderRadius: isMobileView() ? 4 : 8,
                             borderSkipped: false,
                             yAxisID: "y",
                             stack: "solar",
@@ -1450,14 +1457,15 @@
                             data: consumptionValues,
                             borderColor: "#EA580C",
                             backgroundColor: consumptionGradient,
-                            borderWidth: 2.5,
+                            borderWidth: isMobileView() ? 1.8 : 2.2,
                             fill: true,
                             pointBackgroundColor: (context) =>
                                 isEstimatedFlags[context.dataIndex] ? "#FFFFFF" : "#EA580C",
                             pointBorderColor: "#EA580C",
-                            pointBorderWidth: 2,
-                            pointRadius: 3.5,
-                            pointHoverRadius: 6,
+                            pointBorderWidth: isMobileView() ? 1 : 1.5,
+                            pointRadius: isMobileView() ? 1.6 : 3,
+                            pointHoverRadius: isMobileView() ? 4 : 5.5,
+                            pointHitRadius: 10,
                             pointHoverBackgroundColor: "#F97316",
                             pointHoverBorderColor: "#FFFFFF",
                             tension: 0.25,
@@ -1470,6 +1478,18 @@
                 options: {
                     maintainAspectRatio: false,
                     responsive: true,
+                    onResize: function (chart) {
+                        const mobile = isMobileView();
+                        const lineDs = chart.data.datasets[2];
+                        lineDs.borderWidth = mobile ? 1.8 : 2.2;
+                        lineDs.pointBorderWidth = mobile ? 1 : 1.5;
+                        lineDs.pointRadius = mobile ? 1.6 : 3;
+                        lineDs.pointHoverRadius = mobile ? 4 : 5.5;
+                        chart.data.datasets[0].borderRadius = mobile ? 4 : 8;
+                        chart.data.datasets[1].borderRadius = mobile ? 4 : 8;
+                        chart.options.plugins.legend.labels.font.size = mobile ? 10 : 12;
+                        chart.options.plugins.legend.labels.padding = mobile ? 10 : 18;
+                    },
                     interaction: {
                         mode: "index",
                         intersect: false,
@@ -1482,12 +1502,13 @@
                                 color: "#1E293B",
                                 font: {
                                     family: "'Plus Jakarta Sans', sans-serif",
-                                    size: 12,
+                                    size: isMobileView() ? 10 : 12,
                                     weight: 700,
                                 },
                                 usePointStyle: true,
                                 pointStyle: "circle",
-                                padding: 18,
+                                boxWidth: isMobileView() ? 8 : 10,
+                                padding: isMobileView() ? 10 : 18,
                             },
                         },
                         tooltip: {
@@ -1605,6 +1626,11 @@
             if (activeYearPill) {
                 activeYearPill.scrollIntoView({ behavior: "auto", inline: "center", block: "nearest" });
             }
+
+            // Prevent Safari pinch-zoom gesture
+            document.addEventListener("gesturestart", function (e) {
+                e.preventDefault();
+            });
         });
     </script>
     <script>

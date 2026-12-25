@@ -16,6 +16,7 @@ urlpatterns = [
     path("rent/<int:entry_id>/delete/", views.delete_rent_entry, name="rent-delete"),
     path("rent/viewers/create/", views.create_rent_viewer, name="rent-viewer-create"),
     path("rent/viewers/<int:viewer_id>/delete/", views.delete_rent_viewer, name="rent-viewer-delete"),
+    path("rent/deposit/", views.update_rent_deposit, name="rent-deposit"),
     path("billing/", views.billing_dashboard, name="billing-dashboard"),
     path("billing/<int:bill_id>/", views.bill_invoice, name="bill-invoice"),
     path("billing/<int:bill_id>/delete/", views.delete_bill, name="bill-delete"),

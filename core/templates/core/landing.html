@@ -4,7 +4,7 @@
 <head>
     {% load static %}
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SolarTrack · Intelligent Rooftop Solar Analytics & Net-Metering</title>
     <meta name="description"
         content="SolarTrack is an intelligent solar analytics platform for rooftop solar owners. Track solar generation, bi-directional grid net-metering (IP/EP), and calculate Torrent Power R-LT electricity bills.">
@@ -14,7 +14,7 @@
     <link rel="shortcut icon" type="image/jpeg" href="{% static 'core/images/favicon.jpg' %}?v=2">
 
     <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#16a34a">
+    <meta name="theme-color" content="#ffffff">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -63,6 +63,7 @@
         }
 
         body {
+            touch-action: manipulation;
             background-color: var(--bg-base);
             background-image:
                 radial-gradient(at 12% 10%, rgba(245, 158, 11, 0.08) 0px, transparent 40%),
